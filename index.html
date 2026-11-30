@@ -1363,6 +1363,60 @@ footer{background:linear-gradient(180deg,rgba(244,232,212,.18),rgba(235,219,192,
 @keyframes shovelMove{0%,100%{transform:rotate(-9deg)}50%{transform:rotate(19deg)}}
 @keyframes handleMove{0%,100%{transform:rotate(-5deg)}50%{transform:rotate(9deg)}}
 @keyframes shovelerStep{0%,100%{translate:0 0}50%{translate:-3px 0}}
+/* LEPÍ 4.19 — ornament animation, compact first screen, checkout close fix */
+.hero{position:relative;overflow:visible}
+.hero>div:first-child{position:relative;z-index:1}
+.season,.newsection,.bundle-section,.review-panel,.insta{position:relative}
+.checkout>.close{
+ position:absolute!important;top:12px!important;right:12px!important;
+ z-index:30!important;pointer-events:auto!important;touch-action:manipulation;
+}
+.checkout>#checkoutBody{position:relative;z-index:1}
+.winter-ornament{
+ position:absolute;z-index:0;pointer-events:none;overflow:visible;
+ color:#b98950;opacity:.76;filter:drop-shadow(0 4px 7px rgba(133,94,51,.09));
+}
+.winter-ornament svg{width:100%;height:100%;overflow:visible}
+.winter-ornament path,.winter-ornament circle,.winter-ornament ellipse{
+ vector-effect:non-scaling-stroke;
+}
+.ornament-branch{width:122px;height:150px;right:-17px;top:12px;transform-origin:70% 15%;animation:branchSway 7s ease-in-out infinite}
+.ornament-stars{width:94px;height:94px;right:4%;bottom:6%;animation:ornamentFloat 5s ease-in-out infinite}
+.ornament-wreath{width:112px;height:112px;right:16px;top:12px;animation:ornamentFloat 6s ease-in-out infinite}
+.ornament-corner{width:105px;height:105px;right:4px;top:4px;opacity:.58;animation:ornamentFloat 5.5s ease-in-out infinite}
+.ornament-twinkle{transform-box:fill-box;transform-origin:center;animation:twinkle 2.8s ease-in-out infinite}
+.ornament-twinkle.delay{animation-delay:1.1s}
+.ornament-swing{transform-origin:50% 0;animation:branchSway 5.5s ease-in-out infinite}
+@keyframes branchSway{0%,100%{transform:rotate(-2deg)}50%{transform:rotate(2.5deg)}}
+@keyframes ornamentFloat{0%,100%{translate:0 0}50%{translate:0 -7px}}
+@keyframes twinkle{0%,100%{opacity:.38;scale:.82}50%{opacity:1;scale:1.12}}
+.hero:after{
+ content:"";position:absolute;left:18%;top:7px;width:170px;height:170px;border-radius:50%;
+ background:radial-gradient(circle,rgba(226,190,139,.14),transparent 68%);pointer-events:none;
+}
+#season .season{overflow:hidden}
+#catalog:before,#about:before,#delivery:before{
+ content:"";position:absolute;left:-35px;top:22px;width:130px;height:130px;border-radius:50%;
+ background:radial-gradient(circle,rgba(212,174,119,.14),transparent 70%);pointer-events:none;
+}
+#catalog .head,#about .head,#delivery .head{position:relative;z-index:1}
+@media(max-width:700px){
+ .igbar{min-height:36px;padding:6px 10px;gap:6px;font-size:10px}
+ .igmark{width:22px;height:22px;flex-basis:22px;border-radius:7px}
+ header{padding:8px 4%}
+ .navright .iconbtn{width:39px;height:39px;flex-basis:39px;border-radius:13px}
+ .logo{font-size:34px}
+ .hero{padding:13px 0 28px!important;gap:18px!important}
+ .hero:before{top:0}
+ .ornament-branch{width:88px;height:112px;right:-10px;top:0}
+ .ornament-stars{width:70px;height:70px;right:0;bottom:2%}
+ .ornament-wreath{width:82px;height:82px;right:8px;top:5px}
+ .ornament-corner{width:75px;height:75px}
+ .checkout>.close{top:9px!important;right:9px!important;width:39px;height:39px;z-index:30!important}
+}
+@media(prefers-reduced-motion:reduce){
+ .ornament-branch,.ornament-stars,.ornament-wreath,.ornament-corner,.ornament-twinkle{animation:none!important}
+}
 /* Небольшие праздничные детали по всей витрине */
 .hero .kicker:before,.season .kicker:before,.head .kicker:before{content:"✦";display:inline-block;margin-right:8px;color:#c28b50;font-size:12px}
 .trust article:nth-child(2) .trust-icon,.trust article:nth-child(4) .trust-icon{color:#b77b51}
@@ -1455,6 +1509,17 @@ footer{background:linear-gradient(180deg,rgba(244,232,212,.18),rgba(235,219,192,
 
 <main>
 <section class="hero" id="home">
+ <div class="winter-ornament ornament-branch" aria-hidden="true">
+  <svg viewBox="0 0 120 150" fill="none">
+   <g class="ornament-swing" stroke="#87905e" stroke-width="2.1" stroke-linecap="round">
+    <path d="M104 142C82 111 76 80 43 18M84 112C100 99 105 86 106 72M72 91C52 90 40 82 30 69M60 69C78 65 86 54 89 39M49 48C32 48 21 39 15 27M92 126C104 119 112 108 115 96"/>
+    <path d="M100 95q-14-4-19-17M38 78q-13 1-22-8M81 57q-2-13 8-21M29 42q-12-1-18-12" stroke-width="1.6"/>
+   </g>
+   <g fill="#b87857"><circle cx="29" cy="67" r="4"/><circle cx="89" cy="39" r="4"/><circle cx="106" cy="72" r="3.5"/></g>
+   <g fill="#d3ad70"><circle cx="15" cy="27" r="3"/><circle cx="115" cy="96" r="3"/></g>
+   <path d="M61 18l2.7 7.3L71 28l-7.3 2.7L61 38l-2.7-7.3L51 28l7.3-2.7L61 18Z" fill="#d0a35f" class="ornament-twinkle"/>
+  </svg>
+ </div>
  <div>
   <div class="kicker winter-kicker">Зимняя коллекция · Худжанд</div>
   <h1>Зима<br>начинается<br><em>с домашнего уюта.</em></h1>
@@ -1495,6 +1560,15 @@ footer{background:linear-gradient(180deg,rgba(244,232,212,.18),rgba(235,219,192,
 
 <section class="block" id="season">
  <div class="season">
+   <div class="winter-ornament ornament-wreath" aria-hidden="true">
+    <svg viewBox="0 0 120 120" fill="none">
+     <circle cx="60" cy="60" r="42" stroke="#7b8756" stroke-width="2.2" stroke-dasharray="2 5"/>
+     <path d="M60 18q-12 13-7 27M60 18q12 13 7 27M102 60q-13-12-27-7M102 60q-13 12-27 7M60 102q-12-13-7-27M60 102q12-13 7-27M18 60q13-12 27-7M18 60q13 12 27 7" stroke="#8a9562" stroke-width="2" stroke-linecap="round"/>
+     <path d="M49 23q-9-9-15-4 1 10 15 4ZM71 23q9-9 15-4-1 10-15 4ZM97 49q9-9 4-15-10 1-4 15ZM97 71q9 9 4 15-10-1-4-15ZM49 97q-9 9-15 4 1-10 15-4ZM71 97q9 9 15 4-1-10-15-4ZM23 49q-9-9-4-15 10 1 4 15ZM23 71q-9 9-4 15 10-1 4-15Z" fill="#b5a36e"/>
+     <path d="M60 43l4 11 11 4-11 4-4 11-4-11-11-4 11-4 4-11Z" fill="#c28b50" class="ornament-twinkle"/>
+     <circle cx="60" cy="60" r="4" fill="#fff2d9"/>
+    </svg>
+   </div>
   <div class="seasoninner">
    <div>
     <span class="pill winter-pill">ЗИМНЯЯ КОЛЛЕКЦИЯ · 2026/27</span><div class="kicker">Зимняя коллекция LEPÍ</div>
@@ -1523,6 +1597,14 @@ footer{background:linear-gradient(180deg,rgba(244,232,212,.18),rgba(235,219,192,
 </section>
 
 <section class="block" id="catalog">
+ <div class="winter-ornament ornament-stars" aria-hidden="true">
+  <svg viewBox="0 0 100 100" fill="none">
+   <path d="M25 7l4.5 13.5L43 25l-13.5 4.5L25 43l-4.5-13.5L7 25l13.5-4.5L25 7Z" fill="#c49358" class="ornament-twinkle"/>
+   <path d="M70 42l3.5 10.5L84 56l-10.5 3.5L70 70l-3.5-10.5L56 56l10.5-3.5L70 42Z" fill="#82905c" class="ornament-twinkle delay"/>
+   <circle cx="43" cy="79" r="3" fill="#c28b50"/><circle cx="87" cy="19" r="2.5" fill="#c28b50"/>
+   <path d="M48 10v8m-4-4h8M13 65v8m-4-4h8" stroke="#b88d59" stroke-width="1.5" stroke-linecap="round"/>
+  </svg>
+ </div>
  <div class="head"><div><div class="kicker">Наше меню</div><h2>Каталог LEPÍ</h2><p class="sub">Нажмите на карточку для подробностей. Первое добавление — минимальная партия.</p></div></div>
  <div class="filters-stage" id="filtersStage">
   <div class="filters" id="filters" role="group" aria-label="Категории товаров">
@@ -1562,6 +1644,13 @@ footer{background:linear-gradient(180deg,rgba(244,232,212,.18),rgba(235,219,192,
 </section>
 
 <section class="block" id="about">
+ <div class="winter-ornament ornament-corner" aria-hidden="true">
+  <svg viewBox="0 0 110 110" fill="none">
+   <path d="M12 96C34 75 42 49 93 13M37 70q-1-18-17-22M51 55q18 0 24-16M68 40q-1-17 13-23M25 84q-16 0-20-13" stroke="#7d8957" stroke-width="2" stroke-linecap="round"/>
+   <path d="M19 48q-8-12-16-5 2 11 16 5ZM75 39q13 1 14-9-9-7-14 9ZM81 18q8-10 17-4-1 11-17 4ZM6 71q-5-12-2-17 12 3 2 17Z" fill="#b4a06a"/>
+   <circle cx="93" cy="13" r="3.5" fill="#b87857"/><path d="M47 17l3 8 8 3-8 3-3 8-3-8-8-3 8-3 3-8Z" fill="#c99d60" class="ornament-twinkle"/>
+  </svg>
+ </div>
  <div class="storygrid">
   <div class="storyphoto"><img src="images/packaging.jpg" alt="Заготовки LEPÍ в фирменной упаковке" loading="lazy" onerror="this.style.display='none'"></div>
   <div class="story glass">
@@ -1613,7 +1702,7 @@ footer{background:linear-gradient(180deg,rgba(244,232,212,.18),rgba(235,219,192,
   <div class="footlinks"><a href="#catalog">Каталог</a><a href="#about">О нас</a><a href="#delivery">Доставка</a><a href="#reviews">Отзывы</a><a href="privacy.html">Политика конфиденциальности</a><a href="https://www.instagram.com/lepifoods/" target="_blank" rel="noopener noreferrer">Instagram</a></div>
   <small>© <span id="year"></span> LEPÍ</small>
  </div>
- <div class="version">Зимнее обновление · Версия 4.18</div>
+ <div class="version">Зимнее обновление · Версия 4.19</div>
 </footer>
 
 <div class="mobilecart">
@@ -1645,8 +1734,8 @@ footer{background:linear-gradient(180deg,rgba(244,232,212,.18),rgba(235,219,192,
 <script>
 (()=>{const canvas=document.getElementById("winterSnow");if(!canvas||window.matchMedia("(prefers-reduced-motion: reduce)").matches)return;const ctx=canvas.getContext("2d");if(!ctx)return;let width=0,height=0,flakes=[],raf=0;const resize=()=>{const dpr=Math.min(window.devicePixelRatio||1,1.6);width=window.innerWidth;height=window.innerHeight;canvas.width=Math.round(width*dpr);canvas.height=Math.round(height*dpr);canvas.style.width=width+"px";canvas.style.height=height+"px";ctx.setTransform(dpr,0,0,dpr,0,0);const count=Math.min(92,Math.max(34,Math.round(width/13)));flakes=Array.from({length:count},()=>({x:Math.random()*width,y:Math.random()*height,r:.8+Math.random()*2.1,v:.45+Math.random()*1.25,w:(Math.random()-.5)*.55,a:.35+Math.random()*.48,p:Math.random()*6.28}))};const draw=()=>{ctx.clearRect(0,0,width,height);for(const f of flakes){f.y+=f.v;f.x+=f.w+Math.sin(f.p+=.012)*.22;if(f.y>height-4){f.y=-5;f.x=Math.random()*width}if(f.x>width+5)f.x=-5;if(f.x< -5)f.x=width+5;ctx.beginPath();ctx.arc(f.x,f.y,f.r,0,Math.PI*2);ctx.fillStyle="rgba(255,249,235,"+f.a+")";ctx.fill()}raf=requestAnimationFrame(draw)};document.addEventListener("visibilitychange",()=>{cancelAnimationFrame(raf);if(!document.hidden)draw()});window.addEventListener("resize",resize,{passive:true});resize();draw()})();
 </script>
-<script src="app.js?v=4.18" defer></script>
-<script type="module" src="account.js?v=4.18"></script>
+<script src="app.js?v=4.19" defer></script>
+<script type="module" src="account.js?v=4.19"></script>
 
 </body>
 </html>
