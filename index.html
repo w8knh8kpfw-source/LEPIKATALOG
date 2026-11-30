@@ -1248,6 +1248,37 @@ footer{
  .heroart::after{animation:none}
 }
 
+
+/* LEPÍ Winter 4.17 — frosted palette and gentle snowfall */
+:root{--winter-pine:#536b5b;--winter-pine-deep:#405747;--winter-ice:#e8f0ef;--winter-frost:#f7f9f6;--winter-blue:#dce8e9}
+body{background:radial-gradient(ellipse at 12% 8%,rgba(216,231,229,.82),transparent 34%),radial-gradient(ellipse at 88% 25%,rgba(225,234,229,.74),transparent 38%),linear-gradient(180deg,#f4f7f4 0%,#f4f2eb 48%,#edf2ee 100%)}
+header{background:rgba(247,250,247,.82);border-bottom:1px solid rgba(181,202,196,.35);backdrop-filter:blur(18px)}
+.logo,.footlogo{color:var(--winter-pine-deep)}
+.hero h1 em{color:var(--winter-pine)}
+.winter-kicker{color:var(--winter-pine);letter-spacing:.13em}
+.btn.primary{background:linear-gradient(135deg,#5e7967,#405c4a);box-shadow:0 9px 24px rgba(67,95,76,.18)}
+.btn.primary:hover{background:linear-gradient(135deg,#6b8974,#496751)}
+.glass,.product,.newsection,.bundle-section,.review-panel,.story{border-color:rgba(191,211,205,.52);box-shadow:0 14px 38px rgba(82,108,100,.055)}
+.season{background:radial-gradient(circle at 12% 15%,rgba(255,255,255,.88),transparent 34%),linear-gradient(125deg,rgba(220,235,231,.94),rgba(248,250,247,.92) 54%,rgba(235,237,225,.88));border:1px solid rgba(255,255,255,.95)}
+.season .pill{color:#4c6858;background:rgba(255,255,255,.72);border-color:rgba(255,255,255,.95)}
+.filter.active{background:#e5eee8;color:#405c4a}
+.heroart::after{content:none!important;display:none!important}
+#winterSnow{position:fixed;inset:0;width:100%;height:100%;z-index:35;pointer-events:none}
+.winter-drift{position:fixed;bottom:-2px;z-index:36;pointer-events:none;height:39px;width:58vw;opacity:.96;background:radial-gradient(ellipse at 18% 100%,#fff 0 25%,transparent 26%),radial-gradient(ellipse at 42% 110%,#f9fcfb 0 34%,transparent 35%),radial-gradient(ellipse at 72% 105%,#f4f9f8 0 30%,transparent 31%),linear-gradient(180deg,rgba(255,255,255,0) 0%,#f8fbfa 54%,#e8f0ef 100%);filter:drop-shadow(0 -2px 5px rgba(151,177,173,.12))}
+.winter-drift-left{left:-8%;border-radius:50% 48% 0 0}
+.winter-drift-right{right:-8%;width:48vw;height:29px;border-radius:52% 50% 0 0;opacity:.9}
+.winter-shoveler{position:fixed;right:clamp(10px,4vw,52px);bottom:20px;z-index:37;width:42px;height:49px;pointer-events:none;filter:drop-shadow(0 2px 2px rgba(75,96,87,.16));animation:shovelerStep 3.8s ease-in-out infinite}
+.winter-shoveler svg{width:100%;height:100%;overflow:visible}
+.shovel-arm{transform-origin:37px 34px;animation:shovelMove 1.45s ease-in-out infinite}
+.shovel-handle{transform-origin:48px 39px;animation:handleMove 1.45s ease-in-out infinite}
+@keyframes shovelMove{0%,100%{transform:rotate(-9deg)}50%{transform:rotate(19deg)}}
+@keyframes handleMove{0%,100%{transform:rotate(-5deg)}50%{transform:rotate(9deg)}}
+@keyframes shovelerStep{0%,100%{translate:0 0}50%{translate:-3px 0}}
+footer{background:linear-gradient(180deg,rgba(235,243,239,.2),rgba(235,243,239,.72))}
+.version{color:#71857b;letter-spacing:.1em}
+@media(max-width:600px){.winter-drift{height:26px;width:65vw}.winter-drift-right{height:21px;width:46vw}.winter-shoveler{width:34px;height:41px;bottom:16px;right:12px}}
+@media(prefers-reduced-motion:reduce){.winter-shoveler,.shovel-arm,.shovel-handle{animation:none!important}#winterSnow{display:none}}
+
 </style>
 </head>
 
@@ -1275,6 +1306,22 @@ footer{
  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M12 7v5l3.5 2" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></symbol>
 </svg>
 
+<canvas id="winterSnow" aria-hidden="true"></canvas>
+<div class="winter-drift winter-drift-left" aria-hidden="true"></div>
+<div class="winter-drift winter-drift-right" aria-hidden="true"></div>
+<div class="winter-shoveler" aria-hidden="true">
+ <svg viewBox="0 0 76 88" role="presentation">
+  <path class="shovel-handle" d="M48 39 67 76" fill="none" stroke="#806d58" stroke-width="2.7" stroke-linecap="round"/>
+  <path d="m62 73 11 3-3 8-12-3Z" fill="#8c9c9b" stroke="#667c7b" stroke-width="1.2"/>
+  <circle cx="31" cy="19" r="7" fill="#d6b89b"/><path d="M24 17q2-10 13-5l3 7-5-2-3-4-4 5Z" fill="#526b58"/>
+  <path d="M25 29q7-5 14 1l5 22-20 1Z" fill="#718c78"/>
+  <path d="m26 51-5 22m19-22 5 22" stroke="#596c62" stroke-width="4" stroke-linecap="round"/>
+  <path class="shovel-arm" d="m37 34 12 8 5 10" fill="none" stroke="#d6b89b" stroke-width="4" stroke-linecap="round"/>
+  <path d="M25 31 16 42" stroke="#d6b89b" stroke-width="4" stroke-linecap="round"/>
+  <path d="M19 75h12m12 0h9" stroke="#687b72" stroke-width="3.5" stroke-linecap="round"/>
+  <path d="M24 31q8 7 17 0" fill="none" stroke="#e5e8dc" stroke-width="3"/>
+ </svg>
+</div>
 <div class="igbar">
  <span class="igmark" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#i-instagram"/></svg></span>
  <span>Наш Instagram</span>
@@ -1303,8 +1350,8 @@ footer{
 <main>
 <section class="hero" id="home">
  <div>
-  <div class="kicker">Домашняя кухня · Худжанд</div>
-  <h1>Вкус,<br>который<br><em>согревает.</em></h1>
+  <div class="kicker winter-kicker">Зимняя коллекция · Худжанд</div>
+  <h1>Зима<br>начинается<br><em>с домашнего уюта.</em></h1>
   <p class="lead">Любимые домашние блюда, приготовленные с заботой. Удобные заготовки, чтобы вкусный домашний стол не требовал долгих приготовлений.</p>
   <div class="actions">
    <a class="btn primary" href="#catalog">Выбрать продукты <svg viewBox="0 0 24 24"><use href="#i-arrow"/></svg></a>
@@ -1460,7 +1507,7 @@ footer{
   <div class="footlinks"><a href="#catalog">Каталог</a><a href="#about">О нас</a><a href="#delivery">Доставка</a><a href="#reviews">Отзывы</a><a href="privacy.html">Политика конфиденциальности</a><a href="https://www.instagram.com/lepifoods/" target="_blank" rel="noopener noreferrer">Instagram</a></div>
   <small>© <span id="year"></span> LEPÍ</small>
  </div>
- <div class="version">Зимнее обновление · Версия 4.16</div>
+ <div class="version">Зимнее обновление · Версия 4.17</div>
 </footer>
 
 <div class="mobilecart">
@@ -1489,8 +1536,8 @@ footer{
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<script src="app.js?v=4.16" defer></script>
-<script type="module" src="account.js?v=4.16"></script>
+<script src="app.js?v=4.17" defer></script>
+<script type="module" src="account.js?v=4.17"></script>
 
 </body>
 </html>
