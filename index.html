@@ -1359,7 +1359,7 @@ footer{background:linear-gradient(180deg,rgba(244,232,212,.18),rgba(235,219,192,
 @keyframes shovelMove{0%,100%{transform:rotate(-9deg)}50%{transform:rotate(19deg)}}
 @keyframes handleMove{0%,100%{transform:rotate(-5deg)}50%{transform:rotate(9deg)}}
 @keyframes shovelerStep{0%,100%{translate:0 0}50%{translate:-3px 0}}
-/* LEPÍ 4.20 — compact first screen, expanded SVG details */
+/* LEPÍ 4.21 — editable product catalog */
 .hero{position:relative;overflow:visible}
 .hero>div:first-child{position:relative;z-index:1}
 .season,.newsection,.bundle-section,.review-panel,.insta{position:relative}
@@ -1729,7 +1729,7 @@ section.block>.winter-ornament~*{position:relative;z-index:1}
   <div class="footlinks"><a href="#catalog">Каталог</a><a href="#about">О нас</a><a href="#delivery">Доставка</a><a href="#reviews">Отзывы</a><a href="privacy.html">Политика конфиденциальности</a><a href="https://www.instagram.com/lepifoods/" target="_blank" rel="noopener noreferrer">Instagram</a></div>
   <small>© <span id="year"></span> LEPÍ</small>
  </div>
- <div class="version">Зимнее обновление · Версия 4.20</div>
+ <div class="version">Зимнее обновление · Версия 4.21</div>
 </footer>
 
 <div class="mobilecart">
@@ -1761,8 +1761,8 @@ section.block>.winter-ornament~*{position:relative;z-index:1}
 <script>
 (()=>{const canvas=document.getElementById("winterSnow");if(!canvas||window.matchMedia("(prefers-reduced-motion: reduce)").matches)return;const ctx=canvas.getContext("2d");if(!ctx)return;let width=0,height=0,flakes=[],raf=0;const resize=()=>{const dpr=Math.min(window.devicePixelRatio||1,1.6);width=window.innerWidth;height=window.innerHeight;canvas.width=Math.round(width*dpr);canvas.height=Math.round(height*dpr);canvas.style.width=width+"px";canvas.style.height=height+"px";ctx.setTransform(dpr,0,0,dpr,0,0);const count=Math.min(92,Math.max(34,Math.round(width/13)));flakes=Array.from({length:count},()=>({x:Math.random()*width,y:Math.random()*height,r:.8+Math.random()*2.1,v:.45+Math.random()*1.25,w:(Math.random()-.5)*.55,a:.35+Math.random()*.48,p:Math.random()*6.28}))};const draw=()=>{ctx.clearRect(0,0,width,height);for(const f of flakes){f.y+=f.v;f.x+=f.w+Math.sin(f.p+=.012)*.22;if(f.y>height-4){f.y=-5;f.x=Math.random()*width}if(f.x>width+5)f.x=-5;if(f.x< -5)f.x=width+5;ctx.beginPath();ctx.arc(f.x,f.y,f.r,0,Math.PI*2);ctx.fillStyle="rgba(255,249,235,"+f.a+")";ctx.fill()}raf=requestAnimationFrame(draw)};document.addEventListener("visibilitychange",()=>{cancelAnimationFrame(raf);if(!document.hidden)draw()});window.addEventListener("resize",resize,{passive:true});resize();draw()})();
 </script>
-<script src="app.js?v=4.20" defer></script>
-<script type="module" src="account.js?v=4.20"></script>
+<script src="app.js?v=4.21" defer></script>
+<script type="module" src="account.js?v=4.21"></script>
 
 </body>
 </html>
