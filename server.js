@@ -1081,5 +1081,6 @@ async function startTelegram(){
 
 server.listen(PORT, "0.0.0.0", () => {
   console.log(`LEPI orders server listening on ${PORT}`);
+  getProductCatalog().then(catalog=>console.info("LEPI product catalog ready:",Object.keys(catalog).length)).catch(error=>console.error("LEPI product catalog startup check failed:",error.message));
   startTelegram();
 });
