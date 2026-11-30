@@ -1310,10 +1310,6 @@ section.block{position:relative}
  linear-gradient(125deg,#f1dfc5 0%,#fff7e9 52%,#e8e8d4 100%);
  border:1px solid #fff9ed;box-shadow:0 18px 48px rgba(126,86,47,.09),inset 0 1px #fff;
 }
-.season:after{
- content:"✧";position:absolute;right:22px;top:12px;color:#c28d54;
- font:62px "Cormorant Garamond",serif;opacity:.45;pointer-events:none;
-}
 .season .pill{color:#69573d;background:rgba(255,251,242,.82);border-color:#fff}
 .season p{color:#7b6956}
 .seasonphoto{border:5px solid rgba(255,250,240,.85);box-shadow:0 14px 32px rgba(112,76,42,.12)}
@@ -1363,7 +1359,7 @@ footer{background:linear-gradient(180deg,rgba(244,232,212,.18),rgba(235,219,192,
 @keyframes shovelMove{0%,100%{transform:rotate(-9deg)}50%{transform:rotate(19deg)}}
 @keyframes handleMove{0%,100%{transform:rotate(-5deg)}50%{transform:rotate(9deg)}}
 @keyframes shovelerStep{0%,100%{translate:0 0}50%{translate:-3px 0}}
-/* LEPÍ 4.19 — ornament animation, compact first screen, checkout close fix */
+/* LEPÍ 4.20 — compact first screen, expanded SVG details */
 .hero{position:relative;overflow:visible}
 .hero>div:first-child{position:relative;z-index:1}
 .season,.newsection,.bundle-section,.review-panel,.insta{position:relative}
@@ -1376,6 +1372,19 @@ footer{background:linear-gradient(180deg,rgba(244,232,212,.18),rgba(235,219,192,
  position:absolute;z-index:0;pointer-events:none;overflow:visible;
  color:#b98950;opacity:.76;filter:drop-shadow(0 4px 7px rgba(133,94,51,.09));
 }
+# winterSnow{display:none}
+#winterSnow{position:fixed!important;inset:0!important;z-index:35!important;width:100vw!important;height:100vh!important;pointer-events:none!important}
+.ornament-mini{width:72px;height:72px;right:12px;top:7px;opacity:.48;animation:ornamentFloat 5.8s ease-in-out infinite}
+.ornament-mini svg{overflow:visible}
+section.block>.winter-ornament~*{position:relative;z-index:1}
+#delivery,#reviews,#ingredients{position:relative;overflow:hidden}
+#delivery:after,#reviews:after,#ingredients:after{content:"";position:absolute;right:4%;bottom:10%;width:125px;height:125px;border-radius:50%;background:radial-gradient(circle,rgba(194,151,94,.10),transparent 70%);pointer-events:none}
+.steps .step{position:relative;overflow:hidden}
+.steps .step:after{content:"✧";position:absolute;right:14px;top:9px;color:#c28d54;font:25px "Cormorant Garamond",serif;opacity:.58;pointer-events:none}
+.review-card,.ingredients-section-note{position:relative}
+.review-card:after{content:"✦";position:absolute;right:13px;top:10px;color:#b98b55;font-size:12px;opacity:.55;pointer-events:none}
+.insta{position:relative;overflow:hidden}
+.insta:after{content:"✧";position:absolute;right:12%;top:12%;font:76px "Cormorant Garamond",serif;color:#c28d54;opacity:.32;animation:twinkle 3.6s ease-in-out infinite;pointer-events:none}
 .winter-ornament svg{width:100%;height:100%;overflow:visible}
 .winter-ornament path,.winter-ornament circle,.winter-ornament ellipse{
  vector-effect:non-scaling-stroke;
@@ -1425,11 +1434,12 @@ footer{background:linear-gradient(180deg,rgba(244,232,212,.18),rgba(235,219,192,
 .category:nth-child(2){outline:1px solid rgba(194,151,94,.22);outline-offset:3px}
 .category:nth-child(3){outline:1px solid rgba(116,128,78,.2);outline-offset:3px}
 @media(max-width:700px){
- .hero{padding-top:34px}
+ .hero{padding-top:4px!important}
+ .ornament-mini{width:54px;height:54px;right:7px;top:5px}
  .hero:before{width:105px;height:105px;left:-24px;top:5px}
  .heroart:after{right:0;top:-8px;font-size:17px;letter-spacing:8px}
  .season{padding:20px}
- .newsection,.bundle-section{padding:20px}
+ .bundle-section{padding:20px}
  .winter-drift{height:26px;width:65vw}
  .winter-drift-right{height:21px;width:46vw}
  .winter-shoveler{width:34px;height:41px;bottom:16px;right:12px}
@@ -1544,20 +1554,6 @@ footer{background:linear-gradient(180deg,rgba(244,232,212,.18),rgba(235,219,192,
  <article class="glass"><span class="trust-icon"><svg viewBox="0 0 24 24"><use href="#i-heart"/></svg></span><div><b>Для всей семьи</b><small>На завтрак и к ужину</small></div></article>
 </div>
 
-<section class="block" id="whats-new">
- <div class="newsection">
-  <div class="newtop">
-   <div><div class="kicker">Обновление сайта</div><h2>Что нового?</h2><p>Теперь выбирать блюда и оформлять заказ стало удобнее.</p></div>
-   <span class="newtag">LEPÍ · Обновлено</span>
-  </div>
-  <div class="newcards">
-   <article class="newcard"><div class="newicon"><svg viewBox="0 0 24 24"><use href="#i-search"/></svg></div><b>Удобный каталог</b><p>Ищите блюда, выбирайте категорию и сортируйте товары по цене или названию.</p></article>
-   <article class="newcard"><div class="newicon"><svg viewBox="0 0 24 24"><use href="#i-bag"/></svg></div><b>Корзина и заказ</b><p>Добавляйте продукты, проверяйте количество и заполняйте данные для доставки.</p></article>
-   <article class="newcard"><div class="newicon"><svg viewBox="0 0 24 24"><use href="#i-chat"/></svg></div><b>Связь с LEPÍ</b><p>После отправки заказа мы свяжемся с вами, чтобы уточнить детали.</p></article>
-  </div>
- </div>
-</section>
-
 <section class="block" id="season">
  <div class="season">
    <div class="winter-ornament ornament-wreath" aria-hidden="true">
@@ -1665,6 +1661,14 @@ footer{background:linear-gradient(180deg,rgba(244,232,212,.18),rgba(235,219,192,
 </section>
 
 <section class="block" id="delivery">
+ <div class="winter-ornament ornament-mini" aria-hidden="true">
+  <svg viewBox="0 0 80 80" fill="none">
+   <path d="M40 5l5.5 17.5L63 28l-17.5 5.5L40 51l-5.5-17.5L17 28l17.5-5.5L40 5Z" fill="#c28b50" class="ornament-twinkle"/>
+   <path d="M65 48l3 8 8 3-8 3-3 8-3-8-8-3 8-3 3-8Z" fill="#82905c" class="ornament-twinkle delay"/>
+   <circle cx="14" cy="58" r="2.5" fill="#b87857"/><circle cx="60" cy="14" r="2" fill="#b87857"/>
+  </svg>
+ </div>
+
  <div class="head"><div><div class="kicker">Всё просто</div><h2>От выбора до стола.</h2><p class="sub">Доставка бесплатная при заказе от 250 сомони. Для заказов на меньшую сумму стоимость доставки уточняется при подтверждении.</p></div></div>
  <div class="steps">
   <article class="step glass"><div class="step-icon"><svg viewBox="0 0 24 24"><use href="#i-search"/></svg></div><b>01. Выберите блюда</b><p>Откройте карточку продукта, выберите количество и добавьте его в корзину.</p></article>
@@ -1674,6 +1678,14 @@ footer{background:linear-gradient(180deg,rgba(244,232,212,.18),rgba(235,219,192,
 </section>
 
 <section class="block" id="reviews">
+ <div class="winter-ornament ornament-mini" aria-hidden="true">
+  <svg viewBox="0 0 80 80" fill="none">
+   <path d="M40 5l5.5 17.5L63 28l-17.5 5.5L40 51l-5.5-17.5L17 28l17.5-5.5L40 5Z" fill="#c28b50" class="ornament-twinkle"/>
+   <path d="M65 48l3 8 8 3-8 3-3 8-3-8-8-3 8-3 3-8Z" fill="#82905c" class="ornament-twinkle delay"/>
+   <circle cx="14" cy="58" r="2.5" fill="#b87857"/><circle cx="60" cy="14" r="2" fill="#b87857"/>
+  </svg>
+ </div>
+
  <div class="review-panel glass">
   <div class="review-head">
    <div><div class="kicker">Ваше мнение важно</div><h2>Отзывы о LEPÍ</h2><p>Знакомьтесь с отзывами покупателей в нашем Instagram.</p></div>
@@ -1684,6 +1696,14 @@ footer{background:linear-gradient(180deg,rgba(244,232,212,.18),rgba(235,219,192,
 </section>
 
 <section class="block" id="ingredients">
+ <div class="winter-ornament ornament-mini" aria-hidden="true">
+  <svg viewBox="0 0 80 80" fill="none">
+   <path d="M40 5l5.5 17.5L63 28l-17.5 5.5L40 51l-5.5-17.5L17 28l17.5-5.5L40 5Z" fill="#c28b50" class="ornament-twinkle"/>
+   <path d="M65 48l3 8 8 3-8 3-3 8-3-8-8-3 8-3 3-8Z" fill="#82905c" class="ornament-twinkle delay"/>
+   <circle cx="14" cy="58" r="2.5" fill="#b87857"/><circle cx="60" cy="14" r="2" fill="#b87857"/>
+  </svg>
+ </div>
+
  <div class="head"><div><div class="kicker">Важная информация</div><h2>О составе продуктов</h2><p class="sub">Состав каждого блюда можно посмотреть в его карточке. При аллергии уточните информацию перед заказом.</p></div></div>
  <div class="ingredients-section-note">
   <p>Ингредиенты перечислены в подробностях товаров. В блинчиках указан состав теста и начинки отдельно. Если у вас есть аллергия или ограничения в питании, свяжитесь с LEPÍ до оформления заказа и уточните информацию.</p>
@@ -1691,6 +1711,14 @@ footer{background:linear-gradient(180deg,rgba(244,232,212,.18),rgba(235,219,192,
 </section>
 
 <section class="insta glass">
+ <div class="winter-ornament ornament-mini" aria-hidden="true">
+  <svg viewBox="0 0 80 80" fill="none">
+   <path d="M40 5l5.5 17.5L63 28l-17.5 5.5L40 51l-5.5-17.5L17 28l17.5-5.5L40 5Z" fill="#c28b50" class="ornament-twinkle"/>
+   <path d="M65 48l3 8 8 3-8 3-3 8-3-8-8-3 8-3 3-8Z" fill="#82905c" class="ornament-twinkle delay"/>
+   <circle cx="14" cy="58" r="2.5" fill="#b87857"/><circle cx="60" cy="14" r="2" fill="#b87857"/>
+  </svg>
+ </div>
+
  <div><div class="insta-icon"><svg viewBox="0 0 24 24"><use href="#i-instagram"/></svg></div><div class="kicker">Остаёмся на связи</div><h2>Больше LEPÍ<br>в Instagram.</h2><p>Новинки меню, отзывы и домашние моменты.</p></div>
  <a class="btn primary" href="https://www.instagram.com/lepifoods/" target="_blank" rel="noopener noreferrer">Перейти в @lepifoods <svg viewBox="0 0 24 24"><use href="#i-arrow"/></svg></a>
 </section>
@@ -1702,7 +1730,7 @@ footer{background:linear-gradient(180deg,rgba(244,232,212,.18),rgba(235,219,192,
   <div class="footlinks"><a href="#catalog">Каталог</a><a href="#about">О нас</a><a href="#delivery">Доставка</a><a href="#reviews">Отзывы</a><a href="privacy.html">Политика конфиденциальности</a><a href="https://www.instagram.com/lepifoods/" target="_blank" rel="noopener noreferrer">Instagram</a></div>
   <small>© <span id="year"></span> LEPÍ</small>
  </div>
- <div class="version">Зимнее обновление · Версия 4.19</div>
+ <div class="version">Зимнее обновление · Версия 4.20</div>
 </footer>
 
 <div class="mobilecart">
@@ -1734,8 +1762,8 @@ footer{background:linear-gradient(180deg,rgba(244,232,212,.18),rgba(235,219,192,
 <script>
 (()=>{const canvas=document.getElementById("winterSnow");if(!canvas||window.matchMedia("(prefers-reduced-motion: reduce)").matches)return;const ctx=canvas.getContext("2d");if(!ctx)return;let width=0,height=0,flakes=[],raf=0;const resize=()=>{const dpr=Math.min(window.devicePixelRatio||1,1.6);width=window.innerWidth;height=window.innerHeight;canvas.width=Math.round(width*dpr);canvas.height=Math.round(height*dpr);canvas.style.width=width+"px";canvas.style.height=height+"px";ctx.setTransform(dpr,0,0,dpr,0,0);const count=Math.min(92,Math.max(34,Math.round(width/13)));flakes=Array.from({length:count},()=>({x:Math.random()*width,y:Math.random()*height,r:.8+Math.random()*2.1,v:.45+Math.random()*1.25,w:(Math.random()-.5)*.55,a:.35+Math.random()*.48,p:Math.random()*6.28}))};const draw=()=>{ctx.clearRect(0,0,width,height);for(const f of flakes){f.y+=f.v;f.x+=f.w+Math.sin(f.p+=.012)*.22;if(f.y>height-4){f.y=-5;f.x=Math.random()*width}if(f.x>width+5)f.x=-5;if(f.x< -5)f.x=width+5;ctx.beginPath();ctx.arc(f.x,f.y,f.r,0,Math.PI*2);ctx.fillStyle="rgba(255,249,235,"+f.a+")";ctx.fill()}raf=requestAnimationFrame(draw)};document.addEventListener("visibilitychange",()=>{cancelAnimationFrame(raf);if(!document.hidden)draw()});window.addEventListener("resize",resize,{passive:true});resize();draw()})();
 </script>
-<script src="app.js?v=4.19" defer></script>
-<script type="module" src="account.js?v=4.19"></script>
+<script src="app.js?v=4.20" defer></script>
+<script type="module" src="account.js?v=4.20"></script>
 
 </body>
 </html>
