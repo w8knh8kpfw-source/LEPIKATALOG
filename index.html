@@ -1249,36 +1249,142 @@ footer{
 }
 
 
-/* LEPÍ Winter 4.17 — frosted palette and gentle snowfall */
-:root{--winter-pine:#536b5b;--winter-pine-deep:#405747;--winter-ice:#e8f0ef;--winter-frost:#f7f9f6;--winter-blue:#dce8e9}
-body{background:radial-gradient(ellipse at 12% 8%,rgba(216,231,229,.82),transparent 34%),radial-gradient(ellipse at 88% 25%,rgba(225,234,229,.74),transparent 38%),linear-gradient(180deg,#f4f7f4 0%,#f4f2eb 48%,#edf2ee 100%)}
-header{background:rgba(247,250,247,.82);border-bottom:1px solid rgba(181,202,196,.35);backdrop-filter:blur(18px)}
+/* LEPÍ Winter 4.18 — warm festive atelier */
+:root{
+ --bg:#f8f1e5;--ink:#40352b;--muted:#8b7a68;--green:#778052;
+ --deep:#505b39;--line:#fff5e7;--soft:#eee3d1;--danger:#a74d46;
+ --winter-pine:#667348;--winter-pine-deep:#465337;--winter-cream:#fff8ec;
+ --winter-caramel:#bd8050;--winter-gold:#d5ae69;--winter-berry:#a85f52;
+}
+body{
+ background:
+  radial-gradient(ellipse at 7% 9%,rgba(240,207,166,.48),transparent 31%),
+  radial-gradient(ellipse at 92% 20%,rgba(220,192,145,.34),transparent 33%),
+  radial-gradient(ellipse at 50% 88%,rgba(233,215,185,.32),transparent 40%),
+  linear-gradient(180deg,#fbf5e9 0%,#f7f0e4 52%,#f4eadb 100%);
+ color:var(--ink);
+}
+header{background:rgba(250,245,235,.88);border-bottom:1px solid rgba(211,187,151,.38);box-shadow:0 5px 24px rgba(104,76,43,.045)}
 .logo,.footlogo{color:var(--winter-pine-deep)}
-.hero h1 em{color:var(--winter-pine)}
-.winter-kicker{color:var(--winter-pine);letter-spacing:.13em}
-.btn.primary{background:linear-gradient(135deg,#5e7967,#405c4a);box-shadow:0 9px 24px rgba(67,95,76,.18)}
-.btn.primary:hover{background:linear-gradient(135deg,#6b8974,#496751)}
-.glass,.product,.newsection,.bundle-section,.review-panel,.story{border-color:rgba(191,211,205,.52);box-shadow:0 14px 38px rgba(82,108,100,.055)}
-.season{background:radial-gradient(circle at 12% 15%,rgba(255,255,255,.88),transparent 34%),linear-gradient(125deg,rgba(220,235,231,.94),rgba(248,250,247,.92) 54%,rgba(235,237,225,.88));border:1px solid rgba(255,255,255,.95)}
-.season .pill{color:#4c6858;background:rgba(255,255,255,.72);border-color:rgba(255,255,255,.95)}
-.filter.active{background:#e5eee8;color:#405c4a}
-.heroart::after{content:none!important;display:none!important}
-#winterSnow{position:fixed;inset:0;width:100%;height:100%;z-index:35;pointer-events:none}
-.winter-drift{position:fixed;bottom:-2px;z-index:36;pointer-events:none;height:39px;width:58vw;opacity:.96;background:radial-gradient(ellipse at 18% 100%,#fff 0 25%,transparent 26%),radial-gradient(ellipse at 42% 110%,#f9fcfb 0 34%,transparent 35%),radial-gradient(ellipse at 72% 105%,#f4f9f8 0 30%,transparent 31%),linear-gradient(180deg,rgba(255,255,255,0) 0%,#f8fbfa 54%,#e8f0ef 100%);filter:drop-shadow(0 -2px 5px rgba(151,177,173,.12))}
+.logo span,.hero h1 em{color:var(--winter-caramel)}
+.winter-kicker{color:var(--winter-pine);letter-spacing:.16em}
+.lead{color:#776858}
+.hint{color:#988673}
+.btn.primary{background:linear-gradient(135deg,#89915e,#58653f);box-shadow:0 10px 26px rgba(91,103,60,.22),inset 0 1px rgba(255,255,255,.42)}
+.btn.primary:hover{background:linear-gradient(135deg,#969e6b,#657349)}
+.btn.secondary{background:rgba(255,250,241,.88);border-color:#fff4e2;color:#62513f;box-shadow:0 5px 18px rgba(110,78,42,.06)}
+.glass,.product,.newsection,.bundle-section,.review-panel,.story,.guide{
+ border-color:rgba(220,197,164,.62);
+ box-shadow:0 14px 38px rgba(104,76,43,.075),inset 0 1px rgba(255,255,255,.72);
+}
+.igbar{background:rgba(255,249,239,.78);border-color:#eadbc4;color:#82705d}
+.igbar a{color:var(--winter-pine-deep)}
+.igmark{background:linear-gradient(145deg,#d7ad72,#b66f5e 58%,#78845a)}
+.hero{position:relative;padding-top:50px}
+.hero:before{
+ content:"";position:absolute;left:-34px;top:18px;width:155px;height:155px;pointer-events:none;opacity:.55;
+ background:radial-gradient(circle at 50% 50%,transparent 0 43%,rgba(191,151,95,.18) 44% 45%,transparent 46%),
+ radial-gradient(circle at 50% 8%,#c99a5d 0 2px,transparent 3px),
+ radial-gradient(circle at 92% 50%,#c99a5d 0 2px,transparent 3px),
+ radial-gradient(circle at 50% 92%,#c99a5d 0 2px,transparent 3px),
+ radial-gradient(circle at 8% 50%,#c99a5d 0 2px,transparent 3px);
+}
+.heroart{isolation:isolate}
+.heroimg{background:linear-gradient(145deg,#f0dfc5,#ead2b4);box-shadow:0 20px 55px rgba(126,86,47,.13);border:7px solid rgba(255,249,238,.78)}
+.heroart:after{
+ content:"✦  ✧  ✦";position:absolute;right:5px;top:2px;z-index:2;
+ color:#c18a50;font:22px "Cormorant Garamond",serif;letter-spacing:13px;
+ transform:rotate(8deg);text-shadow:0 3px 12px rgba(178,128,70,.18);pointer-events:none;
+}
+.float{background:rgba(255,249,239,.88);border:1px solid rgba(255,255,255,.94);box-shadow:0 12px 28px rgba(106,75,42,.1)}
+.float strong{color:#68533d}
+.trust{margin-top:8px}
+.trust article{background:rgba(255,250,242,.72);border:1px solid rgba(255,255,255,.9);box-shadow:0 8px 22px rgba(110,78,42,.045)}
+.trust-icon,.step-icon,.newcard .newicon{color:var(--winter-pine)}
+section.block{position:relative}
+.head h2,.story h2,.season h2,.insta h2,.newsection h2{color:#4a3b2d}
+.head .kicker,.kicker{color:var(--winter-pine)}
+.season{
+ position:relative;overflow:hidden;
+ background:radial-gradient(circle at 92% 12%,rgba(255,255,255,.82),transparent 27%),
+ linear-gradient(125deg,#f1dfc5 0%,#fff7e9 52%,#e8e8d4 100%);
+ border:1px solid #fff9ed;box-shadow:0 18px 48px rgba(126,86,47,.09),inset 0 1px #fff;
+}
+.season:after{
+ content:"✧";position:absolute;right:22px;top:12px;color:#c28d54;
+ font:62px "Cormorant Garamond",serif;opacity:.45;pointer-events:none;
+}
+.season .pill{color:#69573d;background:rgba(255,251,242,.82);border-color:#fff}
+.season p{color:#7b6956}
+.seasonphoto{border:5px solid rgba(255,250,240,.85);box-shadow:0 14px 32px rgba(112,76,42,.12)}
+.newsection,.bundle-section{position:relative;overflow:hidden;background:linear-gradient(125deg,rgba(241,224,199,.88),rgba(255,250,241,.94) 56%,rgba(232,232,211,.88));border-color:#fff8ec}
+.newsection:after,.bundle-section:after,.guide:after,.review-panel:after{
+ content:"✧";position:absolute;right:23px;top:14px;color:#c58e54;font:42px "Cormorant Garamond",serif;opacity:.58;pointer-events:none;
+}
+.newtag,.newcard,.bundle-card{background:rgba(255,251,243,.82);border-color:#fff}
+.newcard,.bundle-card{box-shadow:0 7px 20px rgba(110,78,42,.055)}
+.filter.active{background:linear-gradient(180deg,#fffaf0,#f0e5d2);color:#53603d;border-color:#c9b38e;box-shadow:inset 0 1px #fff,0 3px 10px rgba(113,82,45,.09)}
+.filters{background:rgba(255,250,240,.72);border-color:#fff3e2;box-shadow:inset 0 1px #fff,0 8px 24px rgba(113,82,45,.06)}
+.search{background:rgba(255,250,241,.88);border-color:#fff3e2}
+.sort{background:rgba(255,250,241,.88);border-color:#fff3e2;color:#6b5946}
+.product{background:rgba(255,251,244,.9);border-color:#fff;box-shadow:0 12px 30px rgba(105,75,42,.07)}
+.product:hover{box-shadow:0 18px 36px rgba(105,75,42,.13)}
+.prodimg{background:#f4e8d7;border-color:#f0e3d1}
+.badge{background:rgba(255,249,237,.94);border-color:#fff;color:#657044}
+.plus,.related-add{background:linear-gradient(145deg,#89915e,#58653f);box-shadow:0 4px 10px rgba(91,103,60,.16)}
+.category{background:linear-gradient(135deg,#efdfc8,#e6e6d3);border-color:#fff7e9;box-shadow:0 9px 25px rgba(110,78,42,.07)}
+.category:after{background:linear-gradient(to top,rgba(54,43,29,.72),transparent 62%)}
+.storyphoto{background:#efdfc8;border:5px solid rgba(255,250,240,.8);box-shadow:0 12px 28px rgba(110,78,42,.08)}
+.story{background:rgba(255,250,241,.78)}
+.step{background:rgba(255,250,241,.78);border:1px solid #fff}
+.guide{position:relative;overflow:hidden;background:linear-gradient(125deg,#f0e2cb,#fffaf0 60%,#e9e8d5)}
+.guide-slide{background:linear-gradient(125deg,#f3e5cf,#fffaf1)}
+.slide-number{color:#78804f;background:#fff9ed;border-color:#fff}
+.slide-dot{background:#e4d5bd;border-color:#d9c4a4}
+.slide-dot.active{background:#7c8553;border-color:#7c8553}
+.ingredients-section-note{background:rgba(255,250,241,.82);border-color:#fff}
+.detail-extra{background:#f1eadb;color:#76664f}
+.detail-extra strong{color:#56613e}
+.allergen-note{border-color:#e5d7c2}
+.insta{background:radial-gradient(circle at 12% 15%,rgba(255,255,255,.78),transparent 34%),linear-gradient(120deg,#f0dfc5,#fff8eb 58%,#e8e8d5);border-color:#fff}
+footer{background:linear-gradient(180deg,rgba(244,232,212,.18),rgba(235,219,192,.72))}
+.version{color:#8b765d;letter-spacing:.1em}
+.winter-drift{
+ position:fixed;bottom:-2px;z-index:36;pointer-events:none;height:39px;width:58vw;opacity:.96;
+ background:radial-gradient(ellipse at 18% 100%,#fffaf0 0 25%,transparent 26%),radial-gradient(ellipse at 42% 110%,#fff8e9 0 34%,transparent 35%),radial-gradient(ellipse at 72% 105%,#f5ead7 0 30%,transparent 31%),linear-gradient(180deg,rgba(255,255,255,0) 0%,#fff8eb 54%,#eadcc5 100%);
+ filter:drop-shadow(0 -2px 5px rgba(151,119,78,.12))
+}
 .winter-drift-left{left:-8%;border-radius:50% 48% 0 0}
 .winter-drift-right{right:-8%;width:48vw;height:29px;border-radius:52% 50% 0 0;opacity:.9}
-.winter-shoveler{position:fixed;right:clamp(10px,4vw,52px);bottom:20px;z-index:37;width:42px;height:49px;pointer-events:none;filter:drop-shadow(0 2px 2px rgba(75,96,87,.16));animation:shovelerStep 3.8s ease-in-out infinite}
+.winter-shoveler{position:fixed;right:clamp(10px,4vw,52px);bottom:20px;z-index:37;width:42px;height:49px;pointer-events:none;filter:drop-shadow(0 2px 3px rgba(103,76,43,.2));animation:shovelerStep 3.8s ease-in-out infinite}
 .winter-shoveler svg{width:100%;height:100%;overflow:visible}
 .shovel-arm{transform-origin:37px 34px;animation:shovelMove 1.45s ease-in-out infinite}
 .shovel-handle{transform-origin:48px 39px;animation:handleMove 1.45s ease-in-out infinite}
 @keyframes shovelMove{0%,100%{transform:rotate(-9deg)}50%{transform:rotate(19deg)}}
 @keyframes handleMove{0%,100%{transform:rotate(-5deg)}50%{transform:rotate(9deg)}}
 @keyframes shovelerStep{0%,100%{translate:0 0}50%{translate:-3px 0}}
-footer{background:linear-gradient(180deg,rgba(235,243,239,.2),rgba(235,243,239,.72))}
-.version{color:#71857b;letter-spacing:.1em}
-@media(max-width:600px){.winter-drift{height:26px;width:65vw}.winter-drift-right{height:21px;width:46vw}.winter-shoveler{width:34px;height:41px;bottom:16px;right:12px}}
-@media(prefers-reduced-motion:reduce){.winter-shoveler,.shovel-arm,.shovel-handle{animation:none!important}#winterSnow{display:none}}
-
+/* Небольшие праздничные детали по всей витрине */
+.hero .kicker:before,.season .kicker:before,.head .kicker:before{content:"✦";display:inline-block;margin-right:8px;color:#c28b50;font-size:12px}
+.trust article:nth-child(2) .trust-icon,.trust article:nth-child(4) .trust-icon{color:#b77b51}
+.product:nth-child(3n+1){position:relative}
+.product:nth-child(3n+1):after{content:"✧";position:absolute;right:17px;top:14px;color:#c18a50;font:18px "Cormorant Garamond",serif;pointer-events:none}
+.category:nth-child(2){outline:1px solid rgba(194,151,94,.22);outline-offset:3px}
+.category:nth-child(3){outline:1px solid rgba(116,128,78,.2);outline-offset:3px}
+@media(max-width:700px){
+ .hero{padding-top:34px}
+ .hero:before{width:105px;height:105px;left:-24px;top:5px}
+ .heroart:after{right:0;top:-8px;font-size:17px;letter-spacing:8px}
+ .season{padding:20px}
+ .newsection,.bundle-section{padding:20px}
+ .winter-drift{height:26px;width:65vw}
+ .winter-drift-right{height:21px;width:46vw}
+ .winter-shoveler{width:34px;height:41px;bottom:16px;right:12px}
+}
+@media(prefers-reduced-motion:reduce){
+ .heroart:after{animation:none}
+ .winter-shoveler,.shovel-arm,.shovel-handle{animation:none!important}
+ #winterSnow{display:none}
+}
 </style>
 </head>
 
@@ -1312,14 +1418,14 @@ footer{background:linear-gradient(180deg,rgba(235,243,239,.2),rgba(235,243,239,.
 <div class="winter-shoveler" aria-hidden="true">
  <svg viewBox="0 0 76 88" role="presentation">
   <path class="shovel-handle" d="M48 39 67 76" fill="none" stroke="#806d58" stroke-width="2.7" stroke-linecap="round"/>
-  <path d="m62 73 11 3-3 8-12-3Z" fill="#8c9c9b" stroke="#667c7b" stroke-width="1.2"/>
-  <circle cx="31" cy="19" r="7" fill="#d6b89b"/><path d="M24 17q2-10 13-5l3 7-5-2-3-4-4 5Z" fill="#526b58"/>
-  <path d="M25 29q7-5 14 1l5 22-20 1Z" fill="#718c78"/>
-  <path d="m26 51-5 22m19-22 5 22" stroke="#596c62" stroke-width="4" stroke-linecap="round"/>
+  <path d="m62 73 11 3-3 8-12-3Z" fill="#c28b50" stroke="#9b6a42" stroke-width="1.2"/>
+  <circle cx="31" cy="19" r="7" fill="#d6b89b"/><path d="M24 17q2-10 13-5l3 7-5-2-3-4-4 5Z" fill="#596440"/>
+  <path d="M25 29q7-5 14 1l5 22-20 1Z" fill="#8b9160"/>
+  <path d="m26 51-5 22m19-22 5 22" stroke="#667047" stroke-width="4" stroke-linecap="round"/>
   <path class="shovel-arm" d="m37 34 12 8 5 10" fill="none" stroke="#d6b89b" stroke-width="4" stroke-linecap="round"/>
   <path d="M25 31 16 42" stroke="#d6b89b" stroke-width="4" stroke-linecap="round"/>
-  <path d="M19 75h12m12 0h9" stroke="#687b72" stroke-width="3.5" stroke-linecap="round"/>
-  <path d="M24 31q8 7 17 0" fill="none" stroke="#e5e8dc" stroke-width="3"/>
+  <path d="M19 75h12m12 0h9" stroke="#788052" stroke-width="3.5" stroke-linecap="round"/>
+  <path d="M24 31q8 7 17 0" fill="none" stroke="#f7e7ca" stroke-width="3"/>
  </svg>
 </div>
 <div class="igbar">
@@ -1507,7 +1613,7 @@ footer{background:linear-gradient(180deg,rgba(235,243,239,.2),rgba(235,243,239,.
   <div class="footlinks"><a href="#catalog">Каталог</a><a href="#about">О нас</a><a href="#delivery">Доставка</a><a href="#reviews">Отзывы</a><a href="privacy.html">Политика конфиденциальности</a><a href="https://www.instagram.com/lepifoods/" target="_blank" rel="noopener noreferrer">Instagram</a></div>
   <small>© <span id="year"></span> LEPÍ</small>
  </div>
- <div class="version">Зимнее обновление · Версия 4.17</div>
+ <div class="version">Зимнее обновление · Версия 4.18</div>
 </footer>
 
 <div class="mobilecart">
@@ -1537,10 +1643,10 @@ footer{background:linear-gradient(180deg,rgba(235,243,239,.2),rgba(235,243,239,.
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script>
-(()=>{const canvas=document.getElementById("winterSnow");if(!canvas||window.matchMedia("(prefers-reduced-motion: reduce)").matches)return;const ctx=canvas.getContext("2d");if(!ctx)return;let width=0,height=0,flakes=[],raf=0;const resize=()=>{const dpr=Math.min(window.devicePixelRatio||1,1.6);width=window.innerWidth;height=window.innerHeight;canvas.width=Math.round(width*dpr);canvas.height=Math.round(height*dpr);canvas.style.width=width+"px";canvas.style.height=height+"px";ctx.setTransform(dpr,0,0,dpr,0,0);const count=Math.min(92,Math.max(34,Math.round(width/13)));flakes=Array.from({length:count},()=>({x:Math.random()*width,y:Math.random()*height,r:.8+Math.random()*2.1,v:.45+Math.random()*1.25,w:(Math.random()-.5)*.55,a:.35+Math.random()*.48,p:Math.random()*6.28}))};const draw=()=>{ctx.clearRect(0,0,width,height);for(const f of flakes){f.y+=f.v;f.x+=f.w+Math.sin(f.p+=.012)*.22;if(f.y>height-4){f.y=-5;f.x=Math.random()*width}if(f.x>width+5)f.x=-5;if(f.x< -5)f.x=width+5;ctx.beginPath();ctx.arc(f.x,f.y,f.r,0,Math.PI*2);ctx.fillStyle="rgba(255,255,255,"+f.a+")";ctx.fill()}raf=requestAnimationFrame(draw)};document.addEventListener("visibilitychange",()=>{cancelAnimationFrame(raf);if(!document.hidden)draw()});window.addEventListener("resize",resize,{passive:true});resize();draw()})();
+(()=>{const canvas=document.getElementById("winterSnow");if(!canvas||window.matchMedia("(prefers-reduced-motion: reduce)").matches)return;const ctx=canvas.getContext("2d");if(!ctx)return;let width=0,height=0,flakes=[],raf=0;const resize=()=>{const dpr=Math.min(window.devicePixelRatio||1,1.6);width=window.innerWidth;height=window.innerHeight;canvas.width=Math.round(width*dpr);canvas.height=Math.round(height*dpr);canvas.style.width=width+"px";canvas.style.height=height+"px";ctx.setTransform(dpr,0,0,dpr,0,0);const count=Math.min(92,Math.max(34,Math.round(width/13)));flakes=Array.from({length:count},()=>({x:Math.random()*width,y:Math.random()*height,r:.8+Math.random()*2.1,v:.45+Math.random()*1.25,w:(Math.random()-.5)*.55,a:.35+Math.random()*.48,p:Math.random()*6.28}))};const draw=()=>{ctx.clearRect(0,0,width,height);for(const f of flakes){f.y+=f.v;f.x+=f.w+Math.sin(f.p+=.012)*.22;if(f.y>height-4){f.y=-5;f.x=Math.random()*width}if(f.x>width+5)f.x=-5;if(f.x< -5)f.x=width+5;ctx.beginPath();ctx.arc(f.x,f.y,f.r,0,Math.PI*2);ctx.fillStyle="rgba(255,249,235,"+f.a+")";ctx.fill()}raf=requestAnimationFrame(draw)};document.addEventListener("visibilitychange",()=>{cancelAnimationFrame(raf);if(!document.hidden)draw()});window.addEventListener("resize",resize,{passive:true});resize();draw()})();
 </script>
-<script src="app.js?v=4.17" defer></script>
-<script type="module" src="account.js?v=4.17"></script>
+<script src="app.js?v=4.18" defer></script>
+<script type="module" src="account.js?v=4.18"></script>
 
 </body>
 </html>
