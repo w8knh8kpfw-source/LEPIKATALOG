@@ -629,7 +629,7 @@ $("cartBody").addEventListener("click",event=>{
  if(remove){delete cart[remove.dataset.remove];updateCart()}
 });
 
-document.querySelectorAll("[data-close]").forEach(button=>button.addEventListener("click",()=>closeOverlay(button.dataset.close)));
+document.addEventListener("click",event=>{const button=event.target.closest("[data-close]");if(button){event.preventDefault();event.stopPropagation();closeOverlay(button.dataset.close)}});
 document.querySelectorAll(".overlay").forEach(overlay=>{
  overlay.addEventListener("click",event=>{if(event.target===overlay)closeOverlay(overlay.id)});
 });
