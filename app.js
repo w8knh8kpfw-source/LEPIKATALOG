@@ -9,7 +9,7 @@ const STATUS_META={available:{label:"В наличии",className:"available"},p
 function productStatus(id){return STATUS_META[productStatuses[id]]?productStatuses[id]:"available"}
 function statusMarkup(id,extraClass=""){const meta=STATUS_META[productStatus(id)];return `<div class="product-status ${meta.className} ${extraClass}">${meta.label}</div>`}
 async function loadProductStatuses(){try{const response=await fetch(STATUS_ENDPOINT,{cache:"no-store"});if(!response.ok)throw new Error("Product statuses unavailable");const data=await response.json();Object.assign(productStatuses,data.statuses||{});render();renderBundles()}catch(error){console.warn("Не удалось загрузить статусы товаров:",error.message)}}
-async function loadProductCatalog(){try{const response=await fetch(PRODUCT_ENDPOINT,{cache:"no-store"});if(!response.ok)throw new Error("Product catalog unavailable");const data=await response.json();if(!Array.isArray(data.products))throw new Error("Invalid product catalog");for(const remote of data.products){const local=products.find(item=>item.id===remote.id);if(!local)continue;Object.assign(local,remote);if(Array.isArray(remote.ingredients))ingredients[remote.id]=remote.ingredients;}render();renderBundles();if(selected)openProduct(selected);}catch(error){console.warn("Не удалось загрузить каталог LEPÍ:",error.message)}}
+async function loadProductCatalog(){try{const response=await fetch(PRODUCT_ENDPOINT,{cache:"no-store"});if(!response.ok)throw new Error("Product catalog unavailable");const data=await response.json();if(!Array.isArray(data.products))throw new Error("Invalid product catalog");for(const remote of data.products){const local=products.find(item=>item.id===remote.id);if(!local)continue;Object.assign(local,remote);if(Array.isArray(remote.ingredients))ingredients[remote.id]=remote.ingredients;}syncProductCategories();render();renderBundles();if(selected)openProduct(selected);}catch(error){console.warn("Не удалось загрузить каталог LEPÍ:",error.message)}}
 
 const products=[
  {id:"chicken",name:"Куриные котлеты с овощами",category:"Котлеты",price:70,unitPrice:7,unit:"10 штук",min:10,mode:"bulk",badge:"Хит продаж",desc:"Домашние куриные котлеты с овощами. Минимум 10 штук — 70 сомони.",image:"images/cutlets-chicken-veg.jpg",pos:"50% 50%"},
@@ -205,7 +205,7 @@ function render(){
     <p class="desc">${esc(p.desc)}</p>
     <p class="ingredients-preview"><strong>Состав:</strong> ${esc(ingredientSummary(p))}</p>
     <div class="price-row">
-     <div class="price">${money(p.price)}<small>${p.id==="classic"||p.id==="beef"?"за 10 штук":esc(p.unit)}</small></div>
+     <div class="price">${money(p.price)}<small>${esc(p.unit)}</small></div>
      <button class="plus" data-add="${p.id}" type="button" ${productStatus(p.id)==="unavailable"?"disabled":""} aria-label="${productStatus(p.id)==="unavailable"?"Нет в наличии":"Добавить "+esc(p.name)}">${icon("plus")}</button>
     </div>
    </div>
@@ -243,6 +243,14 @@ function syncFilterIndicator(){
  });
 }
 customElements.whenDefined("liquid-glass").then(()=>requestAnimationFrame(syncFilterIndicator));
+function syncProductCategories(){
+ const container=$("filters");if(!container)return;
+ const categories=[...new Set(products.map(p=>String(p.category||"").trim()).filter(Boolean))];
+ if(category!=="Все"&&!categories.includes(category))category="Все";
+ container.innerHTML='<button class="filter active" data-filter="Все" type="button" aria-pressed="true">Всё меню</button>'+categories.map(value=>'<button class="filter" data-filter="'+esc(value)+'" type="button" aria-pressed="false">'+esc(value)+'</button>').join("");
+ container.querySelectorAll("[data-filter]").forEach(button=>{const active=button.dataset.filter===category;button.classList.toggle("active",active);button.setAttribute("aria-pressed",String(active));});
+ requestAnimationFrame(syncFilterIndicator);
+}
 function setCategory(value){
  category=value;
  document.querySelectorAll("[data-filter]").forEach(button=>{
