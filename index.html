@@ -1187,6 +1187,67 @@ header{
 .product-favorite:active{transform:scale(.92)}
 .detail-title-row{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}.detail-title-row h2{flex:1;margin:0}.detail-favorite{position:static;flex:0 0 30px;width:30px;height:30px;background:#f6f3eb;border-color:#e8e3d8}
 .account-nav svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round}
+
+/* LEPÍ Winter Edition 2026/27 — subtle seasonal atmosphere */
+:root{
+ --winter-pine:#536b50;
+ --winter-ice:#e8eee8;
+ --winter-frost:#f7f8f3;
+}
+body{
+ background:
+  radial-gradient(ellipse at 8% 5%,rgba(218,230,220,.72),transparent 33%),
+  radial-gradient(ellipse at 92% 20%,rgba(232,224,207,.48),transparent 34%),
+  radial-gradient(ellipse at 50% 82%,rgba(226,235,229,.46),transparent 40%),
+  #f4f2eb;
+}
+.heroart::after{
+ content:"✧  ·  ❄  ·  ✧";
+ position:absolute;
+ top:18px;right:8px;
+ color:rgba(255,255,255,.88);
+ font-size:23px;
+ letter-spacing:13px;
+ text-shadow:0 2px 18px rgba(92,116,97,.22);
+ pointer-events:none;
+ animation:winterFloat 6s ease-in-out infinite;
+}
+@keyframes winterFloat{
+ 0%,100%{transform:translateY(0);opacity:.72}
+ 50%{transform:translateY(7px);opacity:1}
+}
+.season{
+ background:
+  radial-gradient(circle at 12% 15%,rgba(255,255,255,.78),transparent 34%),
+  linear-gradient(125deg,rgba(224,234,225,.82),rgba(255,255,255,.72) 54%,rgba(238,231,216,.76));
+ border-color:rgba(255,255,255,.94);
+}
+.season .pill.winter-pill{
+ color:#526b53;
+ background:rgba(255,255,255,.62);
+ border-color:rgba(255,255,255,.96);
+ letter-spacing:.09em;
+}
+.seasonphoto{
+ box-shadow:0 16px 38px rgba(63,82,65,.10),inset 0 1px rgba(255,255,255,.8);
+}
+.seasonphoto::after{
+ content:"";
+ position:absolute;inset:0;
+ border:1px solid rgba(255,255,255,.38);
+ border-radius:inherit;
+ pointer-events:none;
+}
+.product .badge{color:#526b53}
+.product-status.available{box-shadow:0 0 0 1px rgba(80,125,78,.06)}
+footer{
+ background:linear-gradient(180deg,rgba(239,243,236,.24),rgba(255,255,255,.42));
+}
+.version{letter-spacing:.11em}
+@media(prefers-reduced-motion:reduce){
+ .heroart::after{animation:none}
+}
+
 </style>
 </head>
 
@@ -1283,9 +1344,9 @@ header{
  <div class="season">
   <div class="seasoninner">
    <div>
-    <span class="pill">ХИТ СЕЗОНА</span><div class="kicker">Новинка с осенним настроением</div>
-    <h2>Яблоко<br>и корица.</h2>
-    <p>Ароматное сочетание яблока и корицы в домашних блинчиках. Тёплый вкус для уютного чаепития.</p>
+    <span class="pill winter-pill">ЗИМНЯЯ КОЛЛЕКЦИЯ · 2026/27</span><div class="kicker">Зимняя коллекция LEPÍ</div>
+    <h2>Вкус,<br>который<br>согревает.</h2>
+    <p>Домашние блюда для морозных вечеров, неспешных завтраков и тёплых встреч с близкими. Выберите любимое и оставьте больше времени для уютных моментов.</p>
     <button class="btn primary" id="seasonBtn" type="button">Выбрать новинку <svg viewBox="0 0 24 24"><use href="#i-arrow"/></svg></button>
    </div>
    <div class="seasonphoto" id="seasonPhoto" role="button" tabindex="0" aria-label="Посмотреть блинчики с яблоком и корицей">
@@ -1399,7 +1460,7 @@ header{
   <div class="footlinks"><a href="#catalog">Каталог</a><a href="#about">О нас</a><a href="#delivery">Доставка</a><a href="#reviews">Отзывы</a><a href="privacy.html">Политика конфиденциальности</a><a href="https://www.instagram.com/lepifoods/" target="_blank" rel="noopener noreferrer">Instagram</a></div>
   <small>© <span id="year"></span> LEPÍ</small>
  </div>
- <div class="version">Версия 4.15</div>
+ <div class="version">Зимнее обновление · Версия 4.16</div>
 </footer>
 
 <div class="mobilecart">
@@ -1428,8 +1489,8 @@ header{
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<script src="app.js?v=4.15" defer></script>
-<script type="module" src="account.js?v=4.15"></script>
+<script src="app.js?v=4.16" defer></script>
+<script type="module" src="account.js?v=4.16"></script>
 
 </body>
 </html>
