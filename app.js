@@ -3,11 +3,13 @@
 
 const ORDER_ENDPOINT="https://lepi-orders.onrender.com/api/order";
 const STATUS_ENDPOINT="https://lepi-orders.onrender.com/api/product-statuses";
+const PRODUCT_ENDPOINT="https://lepi-orders.onrender.com/api/products";
 const productStatuses={};
 const STATUS_META={available:{label:"В наличии",className:"available"},preorder:{label:"Готовим по предзаказу",className:"preorder"},unavailable:{label:"Нет в наличии",className:"unavailable"}};
 function productStatus(id){return STATUS_META[productStatuses[id]]?productStatuses[id]:"available"}
 function statusMarkup(id,extraClass=""){const meta=STATUS_META[productStatus(id)];return `<div class="product-status ${meta.className} ${extraClass}">${meta.label}</div>`}
 async function loadProductStatuses(){try{const response=await fetch(STATUS_ENDPOINT,{cache:"no-store"});if(!response.ok)throw new Error("Product statuses unavailable");const data=await response.json();Object.assign(productStatuses,data.statuses||{});render();renderBundles()}catch(error){console.warn("Не удалось загрузить статусы товаров:",error.message)}}
+async function loadProductCatalog(){try{const response=await fetch(PRODUCT_ENDPOINT,{cache:"no-store"});if(!response.ok)throw new Error("Product catalog unavailable");const data=await response.json();if(!Array.isArray(data.products))throw new Error("Invalid product catalog");for(const remote of data.products){const local=products.find(item=>item.id===remote.id);if(!local)continue;Object.assign(local,remote);if(Array.isArray(remote.ingredients))ingredients[remote.id]=remote.ingredients;}render();renderBundles();if(selected)openProduct(selected);}catch(error){console.warn("Не удалось загрузить каталог LEPÍ:",error.message)}}
 
 const products=[
  {id:"chicken",name:"Куриные котлеты с овощами",category:"Котлеты",price:70,unitPrice:7,unit:"10 штук",min:10,mode:"bulk",badge:"Хит продаж",desc:"Домашние куриные котлеты с овощами. Минимум 10 штук — 70 сомони.",image:"images/cutlets-chicken-veg.jpg",pos:"50% 50%"},
@@ -135,12 +137,7 @@ function toast(message){
  $("toast").textContent=message;$("toast").classList.add("show");
  clearTimeout(toastTimer);toastTimer=setTimeout(()=>$("toast").classList.remove("show"),2500);
 }
-function cost(p,q){
- if(p.id==="classic")return Math.floor(q/10)*60+(q%10)*6;
- if(p.id==="beef")return Math.floor(q/10)*100+(q%10)*10;
- if(p.id==="chopped")return q===8?60:60+(q-8)*7.5;
- return q*p.unitPrice;
-}
+function cost(p,q){const size=Number(p.min||1);return Math.floor(q/size)*Number(p.price||0)+(q%size)*Number(p.unitPrice||0)}
 function qtyText(p,q){
  if(p.mode==="pack")return `${q} ${q===1?"пачка":"пачек"} · ${q*250} г`;
  return `${q} шт.`;
@@ -155,14 +152,14 @@ document.addEventListener("error",event=>{
  if(target instanceof HTMLImageElement&&target.dataset.hideOnError==="true")target.hidden=true;
 },true);
 function ingredientSummary(p){
- const list=ingredients[p.id];
- if(!list||!list.length)return "Состав уточняется";
- return list.join("; ");
+  const list=Array.isArray(p.ingredients)?p.ingredients:ingredients[p.id];
+  if(!list||!list.length)return "Состав уточняется";
+  return list.join("; ");
 }
 function ingredientMarkup(p){
- const list=ingredients[p.id];
- if(!list||!list.length)return `<p>Состав уточняется. Пожалуйста, свяжитесь с нами до заказа.</p>`;
- return `<ul class="ingredient-list">${list.map(item=>`<li>${esc(item)}</li>`).join("")}</ul>`;
+  const list=Array.isArray(p.ingredients)?p.ingredients:ingredients[p.id];
+  if(!list||!list.length)return `<p>Состав уточняется. Пожалуйста, свяжитесь с нами до заказа.</p>`;
+  return `<ul class="ingredient-list">${list.map(item=>`<li>${esc(item)}</li>`).join("")}</ul>`;
 }
 
 const cookingGuides={
@@ -693,5 +690,6 @@ $("year").textContent=new Date().getFullYear();
 render();
 renderBundles();
 loadProductStatuses();
+loadProductCatalog();
 updateCart();
 loadReviews();
