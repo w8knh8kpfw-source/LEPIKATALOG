@@ -37,6 +37,7 @@ const PRODUCT_CATALOG={
 };
 const RATE_LIMITS=new Map();
 const ORDER_REQUESTS=new Map();
+const PRODUCT_EDIT_SESSIONS=new Map();
 const RATE_WINDOW_MS=10*60*1000;
 const ORDER_REQUEST_TTL=15*60*1000;
 
@@ -62,16 +63,15 @@ function sendJson(res,status,payload,extraHeaders={}){
 function hasUnsafeControl(value){
   return /[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/.test(value);
 }
-function priceForProduct(id,quantity){
-  if(id==="chopped")return quantity===8?60:60+(quantity-8)*7.5;
-  if(id==="classic")return Math.floor(quantity/10)*60+(quantity%10)*6;
-  if(id==="beef")return Math.floor(quantity/10)*100+(quantity%10)*10;
-  return PRODUCT_CATALOG[id].unitPrice*quantity;
+function priceForProduct(id,quantity,catalog=PRODUCT_CATALOG){
+  const product=catalog[id];if(!product)return NaN;
+  const size=Number(product.bundleSize||product.min||1);
+  return Math.floor(quantity/size)*Number(product.price||0)+(quantity%size)*Number(product.unitPrice||0);
 }
 function formatSomoni(value){
   return (Number.isInteger(value)?String(value):value.toFixed(2).replace(/0+$/,"").replace(/\.$/,""))+" сомони";
 }
-function validateOrderPayload(order){
+function validateOrderPayload(order,catalog=PRODUCT_CATALOG){
   if(!order||typeof order!=="object"||Array.isArray(order))return {error:"Invalid order"};
   const name=typeof order.name==="string"?order.name.trim():"";
   const phone=typeof order.phone==="string"?order.phone.trim():"";
@@ -87,12 +87,12 @@ function validateOrderPayload(order){
   for(const row of order.items){
     if(!row||typeof row!=="object"||Array.isArray(row))return {error:"В заказе обнаружен неизвестный товар."};
     // Support previously cached storefront pages, but never trust their name or price.
-    const productId=typeof row.id==="string"?row.id:Object.keys(PRODUCT_CATALOG).find(id=>PRODUCT_CATALOG[id].name===row.name);
-    if(typeof productId!=="string"||!Object.hasOwn(PRODUCT_CATALOG,productId))return {error:"В заказе обнаружен неизвестный товар."};
-    const product=PRODUCT_CATALOG[productId],quantity=row.quantity;
+    const productId=typeof row.id==="string"?row.id:Object.keys(catalog).find(id=>catalog[id].name===row.name);
+    if(typeof productId!=="string"||!Object.hasOwn(catalog,productId))return {error:"В заказе обнаружен неизвестный товар."};
+    const product=catalog[productId],quantity=row.quantity;
     if(!Number.isSafeInteger(quantity)||quantity<product.min||quantity>200||seen.has(productId))return {error:"Некорректное количество товара: "+product.name};
     seen.add(productId);
-    const total=priceForProduct(productId,quantity);
+    const total=priceForProduct(productId,quantity,catalog);
     if(!Number.isFinite(total)||total<=0)return {error:"Некорректная стоимость товара."};
     items.push({id:productId,name:product.name,quantity,total});
   }
@@ -101,8 +101,8 @@ function validateOrderPayload(order){
   const userId=typeof order.userId==="string"&&/^[0-9a-f-]{36}$/i.test(order.userId)?order.userId:null;
   return {value:{name,phone,address,comment,items,total,userId}};
 }
-async function processOrderPayload(order,record){
-  const checked=validateOrderPayload(order);
+async function processOrderPayload(order,record,catalog){
+  const checked=validateOrderPayload(order,catalog);
   if(checked.error)return {status:400,body:{error:checked.error}};
   const clean=checked.value;
   let statuses;
@@ -223,6 +223,27 @@ async function getProductStatuses(){
   if(missing.length)throw new Error("Product statuses are missing for: "+missing.map(product=>product.id).join(", "));
   return statuses;
 }
+async function getProductCatalog(){
+  const rows=await dbRequest("product_catalog?select=*&order=id.asc");
+  if(!Array.isArray(rows)||!rows.length)throw new Error("Product catalog is empty or invalid");
+  const catalog=Object.fromEntries(rows.map(row=>[row.id,{
+    id:row.id,name:row.name,category:row.category,desc:row.description,badge:row.badge,
+    price:Number(row.price),unitPrice:Number(row.unit_price),unit:row.unit,min:Number(row.min_quantity),
+    bundleSize:Number(row.bundle_size),mode:row.mode,image:row.image_url,pos:row.image_position,
+    ingredients:Array.isArray(row.ingredients)?row.ingredients:[]
+  }]));
+  for(const item of PRODUCTS){if(!catalog[item.id])throw new Error("Product missing: "+item.id);item.name=catalog[item.id].name;}
+  return catalog;
+}
+async function updateProductCatalog(productId,fields){
+  if(!PRODUCTS.some(item=>item.id===productId))throw new Error("Unknown product");
+  const rows=await dbRequest("product_catalog?id=eq."+encodeURIComponent(productId)+"&select=id,name",{
+    method:"PATCH",headers:{"Content-Type":"application/json",Prefer:"return=representation"},
+    body:JSON.stringify({...fields,updated_at:new Date().toISOString()})
+  });
+  if(!Array.isArray(rows)||!rows[0])throw new Error("Product update returned no row");
+  return rows[0];
+}
 async function setProductStatus(productId,status){if(!PRODUCTS.some(p=>p.id===productId)||!Object.hasOwn(PRODUCT_STATUSES,status))throw new Error("Invalid product status");return dbRequest("product_statuses?on_conflict=product_id",{method:"POST",headers:{"Content-Type":"application/json",Prefer:"resolution=merge-duplicates,return=representation"},body:JSON.stringify({product_id:productId,status,updated_at:new Date().toISOString()})})}
 function productStatusKeyboard(productId,statuses){
   const current=statuses[productId]||"available";
@@ -238,6 +259,71 @@ function productStatusText(productId,statuses){
   const status=statuses[productId]||"available";
   return `📦 ${product.name}\nСтатус: ${PRODUCT_STATUSES[status]}`;
 }
+function productSelectKeyboard(catalog){
+  return {inline_keyboard:Object.values(catalog).map(p=>[{text:p.name.slice(0,48),callback_data:"pselect:"+p.id}])};
+}
+function productEditKeyboard(id){
+  const fields=[["photo","Фото"],["name","Название"],["description","Описание"],["category","Категория"],["badge","Метка"],["price","Цена партии"],["unit_price","Цена за шт."],["unit","Единица"],["min","Минимум"],["ingredients","Состав"],["image_position","Положение фото"]];
+  const rows=[];
+  for(let i=0;i<fields.length;i+=2)rows.push(fields.slice(i,i+2).map(([key,label])=>({text:label,callback_data:"pedit:"+id+":"+key})));
+  rows.push([{text:"← К списку товаров",callback_data:"plist"}]);
+  return {inline_keyboard:rows};
+}
+async function showProductEditor(chatId,id){
+  const p=(await getProductCatalog())[id];if(!p)throw new Error("Product not found");
+  const body=["✏️ Редактирование товара",p.name,"","Категория: "+p.category,"Описание: "+(p.desc||"—"),"Метка: "+(p.badge||"—"),"Цена партии: "+p.price+" сомони","Цена за дополнительную единицу: "+p.unitPrice+" сомони","Минимум: "+p.min,"Единица: "+p.unit,"Состав: "+(p.ingredients.join(", ")||"не указан"),"Фото: "+(p.image||"не задано")].join("\n");
+  return sendText(chatId,body,{reply_markup:productEditKeyboard(id)});
+}
+async function showProductCatalogMenu(chatId){
+  const catalog=await getProductCatalog();
+  return sendText(chatId,"🧾 Редактирование каталога LEPÍ\nВыбери товар:",{reply_markup:productSelectKeyboard(catalog)});
+}
+async function beginProductEdit(chatId,id,field){
+  const prompts={photo:"Отправь новое фото товара одним сообщением.",name:"Отправь новое название товара.",description:"Отправь новое описание товара.",category:"Отправь новую категорию.",badge:"Отправь новую короткую метку товара.",price:"Введи цену за минимальную партию (только число, сомони).",unit_price:"Введи цену за дополнительную единицу (только число, сомони).",unit:"Напиши единицу товара, например: 10 штук.",min:"Введи новое минимальное количество целым числом. Размер ценовой партии тоже изменится.",ingredients:"Отправь состав: каждый ингредиент с новой строки. Чтобы очистить состав, отправь —",image_position:"Введи положение фото, например: 50% 50%."};
+  if(!prompts[field])throw new Error("Unsupported field");
+  PRODUCT_EDIT_SESSIONS.set(chatId,{productId:id,field});
+  return sendText(chatId,prompts[field]+"\n\nДля отмены нажми «Отмена».",{reply_markup:{keyboard:[[{text:"Отмена"}]],resize_keyboard:true,one_time_keyboard:true}});
+}
+async function handleProductEditMessage(message,chatId,pending){
+  const text=String(message.text||"").trim();
+  if(text==="Отмена"||text==="/cancel"){
+    PRODUCT_EDIT_SESSIONS.delete(chatId);
+    return sendText(chatId,"Изменение отменено.",{reply_markup:{keyboard:[[{text:"Наличие товаров"},{text:"Каталог товаров"}],[{text:"Отзывы"}]],resize_keyboard:true}});
+  }
+  try{
+    const fields={};
+    if(pending.field==="photo"){
+      if(!message.photo?.length)return sendText(chatId,"Отправь фотографию товара или нажми «Отмена».");
+      fields.image_url=await saveProductPhotoToSupabase(message.photo[message.photo.length-1].file_id,pending.productId);
+    }else{
+      if(!text)return sendText(chatId,"Пустое значение. Отправь текст или нажми «Отмена».");
+      if(pending.field==="price"||pending.field==="unit_price"){
+        const value=Number(text.replace(",","."));
+        if(!Number.isFinite(value)||value<0||value>100000)return sendText(chatId,"Введи корректную цену от 0 до 100000.");
+        fields[pending.field==="price"?"price":"unit_price"]=value;
+      }else if(pending.field==="min"){
+        const value=Number(text);
+        if(!Number.isSafeInteger(value)||value<1||value>200)return sendText(chatId,"Минимум должен быть целым числом от 1 до 200.");
+        fields.min_quantity=value;fields.bundle_size=value;
+      }else if(pending.field==="ingredients"){
+        fields.ingredients=text==="—"?[]:text.split(/\r?\n/).map(x=>x.trim()).filter(Boolean).slice(0,40);
+        if(fields.ingredients.some(x=>x.length>120))return sendText(chatId,"Каждый пункт состава должен быть не длиннее 120 символов.");
+      }else{
+        const limits={name:120,description:1000,category:60,badge:60,unit:60,image_position:40};
+        if(text.length>(limits[pending.field]||120))return sendText(chatId,"Слишком длинное значение.");
+        fields[pending.field==="description"?"description":pending.field]=text;
+      }
+    }
+    await updateProductCatalog(pending.productId,fields);
+    PRODUCT_EDIT_SESSIONS.delete(chatId);
+    await sendText(chatId,"✅ Изменение сохранено. Каталог сайта обновится автоматически.",{reply_markup:{keyboard:[[{text:"Наличие товаров"},{text:"Каталог товаров"}],[{text:"Отзывы"}]],resize_keyboard:true}});
+    return showProductEditor(chatId,pending.productId);
+  }catch(error){
+    console.error("Product edit failed:",error.message);
+    return sendText(chatId,"❌ Не удалось сохранить изменение. Попробуй ещё раз или нажми «Отмена».");
+  }
+}
+
 async function showProductStatusMenu(chatId){
   const statuses=await getProductStatuses();
   await sendText(chatId,"📦 Наличие товаров\nВыбери статус под каждым товаром:");
@@ -308,6 +394,25 @@ async function getReviews() {
   return dbRequest(
     "reviews?select=id,name,review_text,photo_url,created_at&order=created_at.desc"
   );
+}
+
+async function saveProductPhotoToSupabase(fileId,productId){
+  const fileInfo=await telegram("getFile",{file_id:fileId});
+  if(!fileInfo.file_path)throw new Error("Telegram photo path missing");
+  const download=await fetch("https://api.telegram.org/file/bot"+BOT_TOKEN+"/"+fileInfo.file_path,{signal:AbortSignal.timeout(60000)});
+  if(!download.ok)throw new Error("Could not download product photo");
+  const buffer=Buffer.from(await download.arrayBuffer());
+  if(!buffer.length||buffer.length>8*1024*1024)throw new Error("Photo must be smaller than 8 MB");
+  const ext=(fileInfo.file_path.split(".").pop()||"jpg").toLowerCase();
+  const types={jpg:"image/jpeg",jpeg:"image/jpeg",png:"image/png",webp:"image/webp"};
+  const contentType=types[ext]||"image/jpeg",safeExt=types[ext]?ext:"jpg";
+  const path="products/"+productId+"/"+Date.now()+"-"+crypto.randomBytes(4).toString("hex")+"."+safeExt;
+  const response=await fetch(SUPABASE_URL+"/storage/v1/object/product-images/"+path,{
+    method:"POST",headers:supabaseHeaders({"Content-Type":contentType,"x-upsert":"false"}),
+    body:buffer,signal:AbortSignal.timeout(60000)
+  });
+  if(!response.ok)throw new Error("Product image upload failed: "+(await response.text()));
+  return SUPABASE_URL+"/storage/v1/object/public/product-images/"+path;
 }
 
 async function savePhotoToSupabase(fileId) {
@@ -425,7 +530,7 @@ async function showReviews(chatId) {
   if (!reviews.length) {
     return sendText(chatId, "Пока отзывов нет.", {
       reply_markup: {
-        keyboard: [[{ text: "Наличие товаров" }], [{ text: "Отзывы" }]],
+        keyboard: [[{ text: "Наличие товаров" }, { text: "Каталог товаров" }], [{ text: "Отзывы" }]],
         resize_keyboard: true
       }
     });
@@ -486,13 +591,16 @@ async function handleUpdate(update) {
         "Нажми «Отзывы», чтобы посмотреть и удалить отзывы.",
         {
           reply_markup: {
-            keyboard: [[{ text: "Наличие товаров" }], [{ text: "Отзывы" }]],
+            keyboard: [[{ text: "Наличие товаров" }, { text: "Каталог товаров" }], [{ text: "Отзывы" }]],
             resize_keyboard: true
           }
         }
       );
     }
 
+    const pendingEdit=PRODUCT_EDIT_SESSIONS.get(chatId);
+    if(pendingEdit)return handleProductEditMessage(message,chatId,pendingEdit);
+    if(text==="Каталог товаров"||text==="/products"){try{return await showProductCatalogMenu(chatId)}catch(error){console.error("Could not show product catalog:",error.message);return sendText(chatId,"Не удалось загрузить каталог товаров.")}}
     if(text==="Наличие товаров"||text==="/stock"){try{return await showProductStatusMenu(chatId)}catch(error){console.error("Could not show product statuses:",error.message);return sendText(chatId,"Не удалось загрузить наличие. Проверь таблицу product_statuses в Supabase.")}}
     if (text === "Отзывы" || text === "/reviews") {
       try {
@@ -568,6 +676,11 @@ async function handleUpdate(update) {
     });
   }
 
+  if(callback.data==="plist"){await telegram("answerCallbackQuery",{callback_query_id:callback.id});return showProductCatalogMenu(chatId);}
+  const selectProduct=/^pselect:([a-z0-9_-]+)$/.exec(callback.data||"");
+  if(selectProduct){await telegram("answerCallbackQuery",{callback_query_id:callback.id});try{return await showProductEditor(chatId,selectProduct[1])}catch(error){console.error("Product editor error:",error.message);return sendText(chatId,"Не удалось открыть товар.")}}
+  const editProduct=/^pedit:([a-z0-9_-]+):(photo|name|description|category|badge|price|unit_price|unit|min|ingredients|image_position)$/.exec(callback.data||"");
+  if(editProduct){await telegram("answerCallbackQuery",{callback_query_id:callback.id});try{return await beginProductEdit(chatId,editProduct[1],editProduct[2])}catch(error){console.error("Product edit start error:",error.message);return sendText(chatId,"Не удалось начать редактирование.")}}
   const fulfillmentMatch=/^ful:([0-9a-f-]{36}):(delivery|pickup)$/.exec(callback.data||"");
   if(fulfillmentMatch){
     const [,orderId,fulfillmentType]=fulfillmentMatch;
@@ -792,7 +905,16 @@ const server = http.createServer(async (req, res) => {
     }
   }
 
-if(req.method==="GET"&&pathname==="/api/product-statuses"){
+if(req.method==="GET"&&pathname==="/api/products"){
+    const limit=rateLimit(req,"catalog",60,60*1000);
+    if(!limit.allowed)return sendJson(res,429,{error:"Too many requests"},{"Retry-After":String(limit.retryAfter)});
+    try{
+      const catalog=await getProductCatalog();
+      return sendJson(res,200,{products:Object.values(catalog).map(p=>({id:p.id,name:p.name,category:p.category,desc:p.desc,badge:p.badge,price:p.price,unitPrice:p.unitPrice,unit:p.unit,min:p.min,mode:p.mode,image:p.image,pos:p.pos,ingredients:p.ingredients}))});
+    }catch(error){console.error("Could not load product catalog:",error.message);return sendJson(res,503,{error:"Product catalog unavailable"});}
+  }
+
+  if(req.method==="GET"&&pathname==="/api/product-statuses"){
     const limit=rateLimit(req,"statuses",60,60*1000);
     if(!limit.allowed)return sendJson(res,429,{error:"Too many requests"},{"Retry-After":String(limit.retryAfter)});
     try{const statuses=await getProductStatuses();return sendJson(res,200,{statuses})}
@@ -894,7 +1016,8 @@ if(req.method==="GET"&&pathname==="/api/product-statuses"){
         order.userId=user.id;
       }catch(error){console.error("Could not verify order account:",error.message);return sendJson(res,503,{error:"Не удалось проверить аккаунт."})}
     }
-    const checked=validateOrderPayload(order);
+    const catalog=await getProductCatalog();
+    const checked=validateOrderPayload(order,catalog);
     if(checked.error)return sendJson(res,400,{error:checked.error});
     const fingerprint=crypto.createHash("sha256").update(JSON.stringify(order)).digest("hex");
     const now=Date.now();
@@ -914,7 +1037,7 @@ if(req.method==="GET"&&pathname==="/api/product-statuses"){
       return sendJson(res,result.status,result.body);
     }
     if(record.response&&record.response.status===200)return sendJson(res,record.response.status,record.response.body);
-    record.promise=processOrderPayload(order,record).catch(error=>{
+    record.promise=processOrderPayload(order,record,catalog).catch(error=>{
       console.error("Order processing failed:",error.message);
       return {status:500,body:{error:"Could not process order"}};
     });
