@@ -1553,6 +1553,9 @@ html,body{width:100%;max-width:100%;overflow-x:clip}body{min-width:320px}img,svg
 /* LEPÍ cart full-screen iPhone fix */
 @media(max-width:700px){#drawer.drawer{position:fixed!important;inset:0!important;width:100%!important;height:100vh!important;height:100dvh!important;max-height:100dvh!important;min-height:100dvh!important;border-radius:0!important;border:0!important;display:flex!important;flex-direction:column!important;transform:translate3d(0,105%,0);visibility:hidden;padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom)}#drawer.drawer.open{transform:translate3d(0,0,0);visibility:visible}#drawer .drawerhead{flex:0 0 auto;padding:14px 17px 12px!important}#drawer .drawerbody{flex:1 1 0;min-height:0;overflow-y:auto!important;overscroll-behavior:contain;padding:12px 13px 20px!important;-webkit-overflow-scrolling:touch}#drawer .drawerfoot{flex:0 0 auto;max-height:42dvh;overflow-y:auto;padding:10px 13px calc(12px + env(safe-area-inset-bottom))!important}#drawer .cartline{grid-template-columns:62px minmax(0,1fr)!important;gap:10px!important;padding:10px!important}#drawer .cartthumb{width:62px!important;height:66px!important}#drawer .quantity-input{width:76px;height:36px;font-size:14px}#drawer .drawerfoot .total{padding:7px 10px;margin-bottom:5px}#drawer .free-delivery{padding:9px 11px;margin:6px 0}#drawer .privacy-consent{padding:8px 10px;font-size:10px;line-height:1.4}#drawer #checkoutBtn{min-height:48px}}
 .quantity-input{width:82px;min-width:0;height:34px;padding:4px 7px;text-align:center;border:1px solid rgba(255,255,255,.9);border-radius:10px;background:rgba(255,255,255,.58);color:var(--ink);font:600 13px "DM Sans",sans-serif;font-variant-numeric:tabular-nums}.quantity-input:focus{outline:2px solid rgba(104,128,91,.32);outline-offset:1px}.detail-quantity{display:flex;align-items:center;gap:10px;margin:16px 0}.detail-quantity label{font-size:11px;color:var(--muted)}.detail-quantity input{width:100px;height:43px;font-size:16px}.detail-quantity small{font-size:10px;color:var(--muted)}
+
+/* Hide the floating cart trigger while the cart drawer is open. */
+@media(max-width:700px){body:has(#drawer.open) .mobilecart{display:none!important}}
 </style>
 </head>
 
@@ -1873,7 +1876,3 @@ html,body{width:100%;max-width:100%;overflow-x:clip}body{min-width:320px}img,svg
 
 </body>
 </html>
-
-
-/* Keep the floating cart control out of the checkout area */
-@media(max-width:700px){body:has(#drawer.open) .mobilecart{display:none!important}}
