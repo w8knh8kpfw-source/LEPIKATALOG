@@ -378,6 +378,14 @@ function updateCart(){
  };
 }
 
+/* Cart controls: header, floating mobile button, and close control. */
+["openCart","mobileCart"].forEach(id=>{
+ const button=$(id);
+ if(button)button.addEventListener("click",event=>{event.preventDefault();openCart()});
+});
+const closeCartButton=$("closeCart");
+if(closeCartButton)closeCartButton.addEventListener("click",event=>{event.preventDefault();closeCart()});
+
 function openCart(){
  if(orderSending)return;
  $("drawer").classList.add("open");$("drawer").setAttribute("aria-hidden","false");
