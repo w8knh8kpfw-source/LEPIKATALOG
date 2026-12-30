@@ -1448,6 +1448,73 @@ section.block>.winter-ornament~*{position:relative;z-index:1}
  .winter-shoveler,.shovel-arm,.shovel-handle{animation:none!important}
  #winterSnow{display:none}
 }
+
+/* Apple-inspired interaction pass · 2026-12-30 */
+@media (max-width:700px){
+  body:has(#drawer.open)::after{
+    content:"";position:fixed;inset:0;z-index:89;
+    background:rgba(34,43,30,.24);
+    -webkit-backdrop-filter:blur(12px) saturate(125%);
+    backdrop-filter:blur(12px) saturate(125%);
+    animation:lepiBackdropIn .32s ease both;
+  }
+  .drawer{
+    top:auto;right:0;bottom:0;left:0;width:100%;
+    height:min(88dvh,760px);max-height:88dvh;
+    border:1px solid rgba(255,255,255,.82);border-bottom:0;
+    border-radius:29px 29px 0 0;
+    transform:translate3d(0,105%,0);
+    box-shadow:0 -22px 70px rgba(31,42,26,.20),inset 0 1px rgba(255,255,255,.9);
+    overscroll-behavior:contain;
+    transition:transform .44s cubic-bezier(.22,1,.36,1),visibility 0s .44s;
+  }
+  .drawer.open{
+    transform:translate3d(0,0,0);visibility:visible;
+    transition:transform .44s cubic-bezier(.22,1,.36,1);
+  }
+  .drawerhead{
+    position:relative;flex:0 0 auto;
+    padding:calc(27px + env(safe-area-inset-top)) 18px 14px;
+  }
+  .drawerhead::before{
+    content:"";position:absolute;top:10px;left:50%;width:38px;height:5px;
+    border-radius:99px;background:rgba(89,103,76,.25);
+    box-shadow:inset 0 1px rgba(255,255,255,.8);
+    transform:translateX(-50%);
+  }
+  .drawerbody{min-height:0;padding:12px 14px 20px;overscroll-behavior:contain}
+  .drawerfoot{flex:0 0 auto;padding-bottom:calc(14px + env(safe-area-inset-bottom))}
+  .mobilecart{
+    left:50%;right:auto;bottom:calc(11px + env(safe-area-inset-bottom));
+    width:min(460px,calc(100% - 28px));padding:7px;
+    border-radius:23px 23px 23px 9px;
+    transform:translateX(-50%);
+    background:rgba(248,249,243,.48);
+    border:1px solid rgba(255,255,255,.88);
+    box-shadow:0 18px 48px rgba(48,59,37,.17),inset 0 1px 0 rgba(255,255,255,.95);
+    -webkit-backdrop-filter:blur(34px) saturate(190%);
+    backdrop-filter:blur(34px) saturate(190%);
+  }
+  #mobileCart{
+    position:relative;isolation:isolate;overflow:hidden;
+    min-height:53px;border:1px solid rgba(255,255,255,.38);
+    border-radius:18px 18px 18px 7px;
+    background:linear-gradient(135deg,#829777 0%,#607653 52%,#43583e 100%);
+    box-shadow:0 8px 22px rgba(67,88,62,.24),inset 0 1px rgba(255,255,255,.42);
+    transition:transform .28s cubic-bezier(.2,.8,.2,1),box-shadow .28s ease;
+  }
+  #mobileCart::before{
+    content:"";position:absolute;inset:1px;z-index:-1;pointer-events:none;
+    border-radius:inherit;background:linear-gradient(115deg,rgba(255,255,255,.28),transparent 48%);
+  }
+  #mobileCart:active{transform:scale(.975);box-shadow:0 3px 12px rgba(67,88,62,.2),inset 0 1px rgba(255,255,255,.35)}
+}
+@keyframes lepiBackdropIn{from{opacity:0}to{opacity:1}}
+@media(prefers-reduced-motion:reduce){
+  .drawer,.mobilecart,#mobileCart{transition:none!important}
+  body:has(#drawer.open)::after{animation:none!important}
+}
+
 </style>
 </head>
 
