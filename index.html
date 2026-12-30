@@ -1873,3 +1873,7 @@ html,body{width:100%;max-width:100%;overflow-x:clip}body{min-width:320px}img,svg
 
 </body>
 </html>
+
+
+/* Keep the floating cart control out of the checkout area */
+@media(max-width:700px){body:has(#drawer.open) .mobilecart{display:none!important}}
