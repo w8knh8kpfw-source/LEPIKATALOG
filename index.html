@@ -1556,6 +1556,25 @@ html,body{width:100%;max-width:100%;overflow-x:clip}body{min-width:320px}img,svg
 
 /* Hide the floating cart trigger while the cart drawer is open. */
 @media(max-width:700px){body:has(#drawer.open) .mobilecart{display:none!important}}
+
+/* Checkout refinements */
+body:has(#checkoutOverlay.open) #mobileCart{display:none!important}
+.checkout-return{
+ display:inline-flex;align-items:center;gap:9px;min-height:36px;margin:0 0 18px;padding:5px 10px 5px 3px;
+ border:0;border-radius:10px;background:transparent;color:#66765d;font-size:11px;font-weight:600;
+ transition:color .25s ease,transform .25s ease;
+}
+.checkout-return svg{width:16px;height:16px;transition:transform .25s ease}
+.checkout-return:hover{color:#43583e}
+.checkout-return:hover svg{transform:translateX(-3px)}
+.checkout-stage{animation-duration:.72s!important}
+.checkout-art svg path,.checkout-art svg circle,.checkout-art svg rect,.checkout-art svg line{animation-duration:2.2s!important}
+@media(prefers-reduced-motion:reduce){
+ .checkout-return,.checkout-return svg{transition:none}
+ .checkout-stage{animation:none!important}
+ .checkout-art svg path,.checkout-art svg circle,.checkout-art svg rect,.checkout-art svg line{animation:none!important;stroke-dashoffset:0}
+}
+
 </style>
 </head>
 
