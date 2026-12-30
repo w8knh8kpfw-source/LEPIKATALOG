@@ -701,3 +701,8 @@ loadProductStatuses();
 loadProductCatalog();
 updateCart();
 loadReviews();
+
+/* Close the iOS cart sheet when its dimmed backdrop is tapped. */
+document.addEventListener("click",event=>{
+ if(event.target===document.body&&$("drawer")?.classList.contains("open")&&window.matchMedia("(max-width:700px)").matches)closeCart();
+});
