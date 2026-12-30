@@ -97,7 +97,7 @@ function readSavedCart(){
   const saved=JSON.parse(localStorage.getItem(CART_STORAGE_KEY)||"{}");
   if(!saved||typeof saved!=="object"||Array.isArray(saved))return {};
   return Object.fromEntries(Object.entries(saved).filter(([id,q])=>
-   products.some(product=>product.id===id)&&Number.isSafeInteger(q)&&q>0&&q<=999
+   products.some(product=>product.id===id&&Number.isSafeInteger(q)&&q>=product.min&&q<=999)
   ));
  }catch(error){return {}}
 }
@@ -111,7 +111,8 @@ function createCart(initial={}){
  };
  return new Proxy(target,{
   set(object,key,value){
-   if(typeof key!=="string"||!products.some(product=>product.id===key)||!Number.isSafeInteger(value)||value<1||value>999)return true;
+   const product=products.find(item=>item.id===key);
+    if(typeof key!=="string"||!product||!Number.isSafeInteger(value)||value<product.min||value>999)return true;
    object[key]=value;persist();return true;
   },
   deleteProperty(object,key){
@@ -266,7 +267,7 @@ function openProduct(id){
  const p=products.find(item=>item.id===id);
  if(!p)return;
  selected=id;
- detailQty=cart[id]||p.min;
+ detailQty=Math.max(p.min,cart[id]||p.min);
  $("detail").innerHTML=`
   <div class="detailimg">${image(p)}</div>
   <div class="detailcopy">
@@ -282,18 +283,14 @@ function openProduct(id){
    ${cookingGuideMarkup(p)}
    <p>${p.mode==="pack"?"Одна единица — пачка 250 г.":"Первое добавление — минимальная партия. Дальше количество можно увеличивать по одной штуке."}</p>
    <div class="detailprice" id="detailPrice">${money(cost(p,detailQty))}</div>
-   <div class="qtyrow">
-    <button class="qtybtn" id="dminus" type="button" aria-label="Уменьшить количество">${icon("minus")}</button>
-    <span id="dqty">${qtyText(p,detailQty)}</span>
-    <button class="qtybtn" id="dplus" type="button" aria-label="Увеличить количество">${icon("plus")}</button>
-   </div>
+   <div class="detail-quantity"><label for="detailQuantity">Количество</label><input class="quantity-input" id="detailQuantity" type="number" inputmode="numeric" min="${p.min}" max="999" step="1" value="${detailQty}"><small>Минимум: ${p.min} шт.</small></div>
    <button class="btn primary" id="dadd" type="button" ${productStatus(id)==="unavailable"?"disabled":""}>${productStatus(id)==="unavailable"?"Временно нет в наличии":"Добавить в корзину · "+money(cost(p,detailQty))}</button>
    ${relatedMarkup(p)}
   </div>`;
  openOverlay("productOverlay");
  if(window.LEPI_ACCOUNT?.refreshFavoriteButtons)window.LEPI_ACCOUNT.refreshFavoriteButtons();
- $("dminus").onclick=()=>changeDetail(-1);
- $("dplus").onclick=()=>changeDetail(1);
+ $("detailQuantity").addEventListener("input",event=>{const value=Number(event.target.value);if(Number.isSafeInteger(value)&&value>=p.min&&value<=999){detailQty=value;$("detailPrice").textContent=money(cost(p,detailQty));$("dadd").textContent=`Добавить в корзину · ${money(cost(p,detailQty))}`;}});
+ $("detailQuantity").addEventListener("change",event=>{detailQty=Math.min(999,Math.max(p.min,Math.floor(Number(event.target.value)||p.min)));event.target.value=detailQty;$("detailPrice").textContent=money(cost(p,detailQty));$("dadd").textContent=`Добавить в корзину · ${money(cost(p,detailQty))}`;});
  $("dadd").onclick=()=>{
   if(productStatus(id)==="unavailable"){toast("Этот товар временно недоступен");return}
   cart[id]=detailQty>0?detailQty:p.min;
@@ -315,7 +312,7 @@ function add(id){
  const p=products.find(item=>item.id===id);
  if(!p)return;
  if(productStatus(id)==="unavailable"){toast("Этот товар временно недоступен");return}
- cart[id]=cart[id]?cart[id]+1:p.min;
+ cart[id]=(cart[id]||0)+p.min;
  updateCart();toast(`Добавлено: ${qtyText(p,cart[id])}`);
 }
 function items(){
@@ -359,11 +356,7 @@ function updateCart(){
     <div class="cartline-heading"><strong>${esc(p.name)}</strong><span class="lineprice">${money(p.total)}</span></div>
     <small class="cart-unit">${esc(qtyText(p,p.q))}</small>
     <div class="cartactions">
-     <div class="quantity-control">
-      <button class="minibtn" data-minus="${p.id}" type="button" aria-label="Уменьшить количество">${icon("minus")}</button>
-      <span class="cart-quantity">${p.q}</span>
-      <button class="minibtn" data-plus="${p.id}" type="button" aria-label="Увеличить количество">${icon("plus")}</button>
-     </div>
+     <div class="quantity-control"><input class="quantity-input" data-quantity="${p.id}" type="number" inputmode="numeric" min="${p.min}" max="999" step="1" value="${p.q}" aria-label="Количество ${esc(p.name)}"></div>
      <button class="remove" data-remove="${p.id}" type="button" aria-label="Удалить товар">${icon("trash")}<span>Удалить</span></button>
     </div>
    </div>
@@ -594,45 +587,8 @@ $("detail").addEventListener("click",event=>{
  const button=event.target.closest("[data-related-add]");
  if(button){add(button.dataset.relatedAdd);button.textContent="✓";button.disabled=true}
 });
-$("cartBody").addEventListener("click",event=>{const button=event.target.closest("[data-cart-add]");if(button){add(button.dataset.cartAdd);button.textContent="✓";button.disabled=true}});
-$("filters").addEventListener("click",event=>{
- const button=event.target.closest("[data-filter]");
- if(button)setCategory(button.dataset.filter);
-});
-window.addEventListener("resize",syncFilterIndicator,{passive:true});
-requestAnimationFrame(syncFilterIndicator);
-$("search").addEventListener("input",event=>{query=event.target.value;render()});
-$("sort").addEventListener("change",event=>{sorting=event.target.value;render()});
-
-document.querySelectorAll("[data-goto]").forEach(element=>{
- const go=()=>{setCategory(element.dataset.goto);$("catalog").scrollIntoView({behavior:"smooth"})};
- element.addEventListener("click",go);
- element.addEventListener("keydown",event=>{
-  if(event.key==="Enter"||event.key===" "){event.preventDefault();go()}
- });
-});
-$("seasonBtn").addEventListener("click",()=>openProduct("apple"));
-$("seasonPhoto").addEventListener("click",()=>openProduct("apple"));
-$("seasonPhoto").addEventListener("keydown",event=>{
- if(event.key==="Enter"||event.key===" "){event.preventDefault();openProduct("apple")}
-});
-$("openCart").addEventListener("click",openCart);
-$("mobileCart").addEventListener("click",openCart);
-$("closeCart").addEventListener("click",closeCart);
-$("menuBtn").addEventListener("click",()=>$("catalog").scrollIntoView({behavior:"smooth"}));
-
-$("cartBody").addEventListener("click",event=>{
- const minus=event.target.closest("[data-minus]");
- const plus=event.target.closest("[data-plus]");
- const remove=event.target.closest("[data-remove]");
- if(minus){
-  const id=minus.dataset.minus,product=products.find(item=>item.id===id);
-  if(cart[id]<=product.min)delete cart[id];else cart[id]--;
-  updateCart();
- }
- if(plus){const id=plus.dataset.plus;cart[id]++;updateCart()}
- if(remove){delete cart[remove.dataset.remove];updateCart()}
-});
+$("cartBody").addEventListener("click",event=>{const remove=event.target.closest("[data-remove]");if(remove){delete cart[remove.dataset.remove];updateCart();}});
+$("cartBody").addEventListener("change",event=>{const input=event.target.closest("[data-quantity]");if(!input)return;const id=input.dataset.quantity,product=products.find(item=>item.id===id);if(!product)return;const value=Math.min(999,Math.max(product.min,Math.floor(Number(input.value)||product.min)));cart[id]=value;updateCart();});
 
 document.addEventListener("click",event=>{const button=event.target.closest("[data-close]");if(button){event.preventDefault();event.stopPropagation();closeOverlay(button.dataset.close)}});
 document.querySelectorAll(".overlay").forEach(overlay=>{
