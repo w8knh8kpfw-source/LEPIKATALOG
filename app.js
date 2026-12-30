@@ -424,6 +424,7 @@ function checkout(){
  closeCart();
  const orderRows=items().map(p=>`<div class="summary-row"><span>${esc(p.name)} · ${esc(qtyText(p,p.q))}</span><b>${money(p.total)}</b></div>`).join("");
  $("checkoutBody").innerHTML=`
+  <button class="checkout-return" id="checkoutReturn" type="button">${icon("arrow-left")}<span>Вернуться в корзину</span></button>
   <div class="kicker">LEPÍ · ВАШ ЗАКАЗ</div>
   <h2>Оформление заказа</h2>
   <p class="checkoutintro">Всего три коротких шага — и мы сможем подтвердить ваш заказ.</p>
@@ -471,6 +472,10 @@ function checkout(){
    </section>
   </form>`;
  openOverlay("checkoutOverlay");
+ $("checkoutReturn").addEventListener("click",()=>{
+  closeOverlay("checkoutOverlay");
+  openCart();
+ });
  const form=$("orderForm");
  form.addEventListener("submit",sendOrder);
  form.addEventListener("click",event=>{
