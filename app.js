@@ -723,14 +723,27 @@ $("cartBody")?.addEventListener("click",event=>{
  const button=event.target.closest("[data-cart-add]");
  if(button){add(button.dataset.cartAdd);updateCart()}
 });
-$("menuBtn")?.addEventListener("click",()=>{$("catalog")?.scrollIntoView({behavior:"smooth",block:"start"})});
+$("menuBtn")?.addEventListener("click",()=>{
+ const links=$("siteLinks"),button=$("menuBtn");
+ if(!links||!button)return;
+ const open=links.classList.toggle("is-open");
+ button.setAttribute("aria-expanded",String(open));
+ button.setAttribute("aria-label",open?"Закрыть меню":"Открыть меню");
+});
+$("siteLinks")?.addEventListener("click",event=>{
+ if(event.target.closest("a")&&window.matchMedia("(max-width:700px)").matches){
+  $("siteLinks").classList.remove("is-open");
+  $("menuBtn")?.setAttribute("aria-expanded","false");
+  $("menuBtn")?.setAttribute("aria-label","Открыть меню");
+ }
+});
 function openSeasonProduct(){openProduct("apple")}
 $("seasonBtn")?.addEventListener("click",openSeasonProduct);
 $("seasonPhoto")?.addEventListener("click",openSeasonProduct);
 $("seasonPhoto")?.addEventListener("keydown",event=>{if(event.key==="Enter"||event.key===" "){event.preventDefault();openSeasonProduct()}});
 document.addEventListener("click",event=>{
  const tile=event.target.closest("[data-goto]");
- if(tile)setCategory(tile.dataset.goto);
+ if(tile){setCategory(tile.dataset.goto);$("catalog")?.scrollIntoView({behavior:"smooth",block:"start"});}
 });
 document.addEventListener("keydown",event=>{
  if((event.key==="Enter"||event.key===" ")&&event.target.matches("[data-goto]")){event.preventDefault();setCategory(event.target.dataset.goto)}
