@@ -366,7 +366,7 @@ async function repeatOrder(orderId) {
     const cart = {};
     for (const item of (Array.isArray(order.items) ? order.items : [])) {
       if (!item || !Object.prototype.hasOwnProperty.call(allowed, item.id)) continue;
-      if (!Number.isSafeInteger(item.quantity) || item.quantity < allowed[item.id] || item.quantity > 999) continue;
+      if (!Number.isSafeInteger(item.quantity) || item.quantity < allowed[item.id] || item.quantity > 200) continue;
       if (statuses[item.id] === "unavailable") continue;
       cart[item.id] = item.quantity;
     }
