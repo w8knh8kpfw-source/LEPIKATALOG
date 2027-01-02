@@ -8,8 +8,53 @@ const productStatuses={};
 const STATUS_META={available:{label:"В наличии",className:"available"},preorder:{label:"Готовим по предзаказу",className:"preorder"},unavailable:{label:"Нет в наличии",className:"unavailable"}};
 function productStatus(id){return STATUS_META[productStatuses[id]]?productStatuses[id]:"available"}
 function statusMarkup(id,extraClass=""){const meta=STATUS_META[productStatus(id)];return `<div class="product-status ${meta.className} ${extraClass}">${meta.label}</div>`}
-async function loadProductStatuses(){try{const response=await fetch(STATUS_ENDPOINT,{cache:"no-store"});if(!response.ok)throw new Error("Product statuses unavailable");const data=await response.json();Object.assign(productStatuses,data.statuses||{});render();renderBundles()}catch(error){console.warn("Не удалось загрузить статусы товаров:",error.message)}}
-async function loadProductCatalog(){try{const response=await fetch(PRODUCT_ENDPOINT,{cache:"no-store"});if(!response.ok)throw new Error("Product catalog unavailable");const data=await response.json();if(!Array.isArray(data.products))throw new Error("Invalid product catalog");for(const remote of data.products){const local=products.find(item=>item.id===remote.id);if(!local)continue;Object.assign(local,remote);if(Array.isArray(remote.ingredients))ingredients[remote.id]=remote.ingredients;}syncProductCategories();render();renderBundles();if(selected)openProduct(selected);}catch(error){console.warn("Не удалось загрузить каталог LEPÍ:",error.message)}}
+function safeAssetUrl(value) {
+ if(typeof value!=="string"||!value.trim())return "";
+ try {
+  const url=new URL(value,window.location.origin);
+  if(url.protocol!=="https:")return "";
+  if(url.origin!==window.location.origin&&url.hostname!=="yviikxucweyacecwbfmv.supabase.co")return "";
+  return url.href;
+ } catch { return ""; }
+}
+async function loadProductStatuses(){
+ try{
+  const response=await fetch(STATUS_ENDPOINT,{cache:"no-store"});
+  if(!response.ok)throw new Error("Product statuses unavailable");
+  const data=await response.json();
+  const allowed=new Set(products.map(p=>p.id));
+  for(const [id,status] of Object.entries(data.statuses||{})){
+   if(allowed.has(id)&&Object.hasOwn(STATUS_META,status))productStatuses[id]=status;
+  }
+  render();renderBundles();
+ }catch(error){console.warn("Не удалось загрузить статусы товаров:",error.message)}
+}
+async function loadProductCatalog(){
+ try{
+  const response=await fetch(PRODUCT_ENDPOINT,{cache:"no-store"});
+  if(!response.ok)throw new Error("Product catalog unavailable");
+  const data=await response.json();
+  if(!Array.isArray(data.products))throw new Error("Invalid product catalog");
+  const textFields=["name","category","desc","badge","unit"];
+  for(const remote of data.products){
+   const local=products.find(item=>item.id===remote?.id);
+   if(!local||!remote||typeof remote!=="object")continue;
+   for(const field of textFields)if(typeof remote[field]==="string"&&remote[field].length<=500)local[field]=remote[field];
+   for(const field of ["price","unitPrice"]){
+    const value=Number(remote[field]);
+    if(remote[field]!==null&&remote[field]!==""&&Number.isFinite(value)&&value>=0&&value<=100000)local[field]=value;
+   }
+   const min=Number(remote.min);
+   if(Number.isSafeInteger(min)&&min>=1&&min<=200)local.min=min;
+   if(remote.mode==="bulk"||remote.mode==="pack")local.mode=remote.mode;
+   const imageUrl=safeAssetUrl(remote.image);
+   if(imageUrl)local.image=imageUrl;
+   if(typeof remote.pos==="string"&&/^(\d{1,3}%\s+\d{1,3}%|center|top|bottom)$/.test(remote.pos))local.pos=remote.pos;
+   if(Array.isArray(remote.ingredients)&&remote.ingredients.length<=40&&remote.ingredients.every(x=>typeof x==="string"&&x.length<=160))ingredients[remote.id]=remote.ingredients;
+  }
+  syncProductCategories();render();renderBundles();if(selected)openProduct(selected);
+ }catch(error){console.warn("Не удалось загрузить каталог LEPÍ:",error.message)}
+}
 
 const products=[
  {id:"chicken",name:"Куриные котлеты с овощами",category:"Котлеты",price:70,unitPrice:7,unit:"10 штук",min:10,mode:"bulk",badge:"Хит продаж",desc:"Домашние куриные котлеты с овощами. Минимум 10 штук — 70 сомони.",image:"images/cutlets-chicken-veg.jpg",pos:"50% 50%"},
@@ -145,8 +190,9 @@ function qtyText(p,q){
 }
 function pic(name){return `<div class="placeholder"><div><b>${esc(name)}</b></div></div>`}
 function image(p,lazy=false){
- if(!p.image)return pic(p.name);
- return `<img src="${esc(p.image)}" alt="${esc(p.name)}" ${lazy?'loading="lazy" ':''}decoding="async" data-hide-on-error="true" style="object-position:${esc(p.pos||"50% 50%")}">`;
+ const src=safeAssetUrl(p.image);
+ if(!src)return pic(p.name);
+ return `<img src="${esc(src)}" alt="${esc(p.name)}" ${lazy?'loading="lazy" ':''}decoding="async" data-hide-on-error="true" style="object-position:${esc(p.pos||"50% 50%")}">`;
 }
 document.addEventListener("error",event=>{
  const target=event.target;
@@ -243,10 +289,12 @@ function syncFilterIndicator(){
   });
  });
 }
-customElements.whenDefined("liquid-glass").then(()=>requestAnimationFrame(syncFilterIndicator));
+requestAnimationFrame(syncFilterIndicator);
 function syncProductCategories(){
  const container=$("filters");if(!container)return;
- const categories=[...new Set(products.map(p=>String(p.category||"").trim()).filter(Boolean))];
+ const categoryOrder=["Блинчики","Сырники","Котлеты","Фрикадельки"];
+ const found=new Set(products.map(p=>String(p.category||"").trim()).filter(Boolean));
+ const categories=[...categoryOrder.filter(value=>found.has(value)),...Array.from(found).filter(value=>!categoryOrder.includes(value))];
  if(category!=="Все"&&!categories.includes(category))category="Все";
  container.innerHTML='<button class="filter active" data-filter="Все" type="button" aria-pressed="true">Всё меню</button>'+categories.map(value=>'<button class="filter" data-filter="'+esc(value)+'" type="button" aria-pressed="false">'+esc(value)+'</button>').join("");
  container.querySelectorAll("[data-filter]").forEach(button=>{const active=button.dataset.filter===category;button.classList.toggle("active",active);button.setAttribute("aria-pressed",String(active));});
@@ -554,7 +602,8 @@ async function sendOrder(event){
 
 function showOrderPrepared(tracking=null){
  setOrderLoading(false);
- const trackingBlock=tracking&&tracking.url?'<div class="tracking-success"><div class="tracking-number">Номер заказа · '+esc(tracking.orderNumber||"LEPÍ")+'</div><a class="btn primary" href="'+esc(tracking.url)+'" target="_blank" rel="noopener">Отследить заказ '+icon("arrow")+'</a><p>По ссылке можно в любое время посмотреть актуальный статус заказа.</p></div>':"";
+ const trackingUrl=safeAssetUrl(tracking?.url);
+ const trackingBlock=trackingUrl?'<div class="tracking-success"><div class="tracking-number">Номер заказа · '+esc(tracking.orderNumber||"LEPÍ")+'</div><a class="btn primary" href="'+esc(trackingUrl)+'" target="_blank" rel="noopener noreferrer">Отследить заказ '+icon("arrow")+'</a><p>По ссылке можно в любое время посмотреть актуальный статус заказа.</p></div>':"";
  const orderNumber=tracking&&tracking.orderNumber?tracking.orderNumber:"Заказ принят";
  $("checkoutBody").innerHTML=
   '<div class="success">'+
@@ -600,7 +649,12 @@ $("detail").addEventListener("click",event=>{
  const button=event.target.closest("[data-related-add]");
  if(button){add(button.dataset.relatedAdd);button.textContent="✓";button.disabled=true}
 });
-$("cartBody").addEventListener("click",event=>{const remove=event.target.closest("[data-remove]");if(remove){delete cart[remove.dataset.remove];updateCart();}});
+$("cartBody").addEventListener("click",event=>{
+ const addButton=event.target.closest("[data-cart-add]");
+ if(addButton){add(addButton.dataset.cartAdd);addButton.textContent="✓";addButton.disabled=true;return;}
+ const remove=event.target.closest("[data-remove]");
+ if(remove){delete cart[remove.dataset.remove];updateCart();}
+});
 $("cartBody").addEventListener("change",event=>{const input=event.target.closest("[data-quantity]");if(!input)return;const id=input.dataset.quantity,product=products.find(item=>item.id===id);if(!product)return;const value=Math.min(999,Math.max(product.min,Math.floor(Number(input.value)||product.min)));cart[id]=value;updateCart();});
 
 document.addEventListener("click",event=>{const button=event.target.closest("[data-close]");if(button){event.preventDefault();event.stopPropagation();closeOverlay(button.dataset.close)}});
@@ -611,6 +665,32 @@ document.addEventListener("keydown",event=>{
  if(event.key==="Escape"){closeOverlay("productOverlay");closeOverlay("checkoutOverlay");closeCart()}
 });
 
+/* Интерактивность каталога и навигации */
+const filtersNode=$("filters");
+filtersNode?.addEventListener("click",event=>{
+ const button=event.target.closest("[data-filter]");
+ if(button)setCategory(button.dataset.filter);
+});
+$("search")?.addEventListener("input",event=>{query=event.target.value||"";render();});
+$("sort")?.addEventListener("change",event=>{sorting=event.target.value||"default";render();});
+function goToCategory(value){
+ setCategory(value);
+ $("catalog")?.scrollIntoView({behavior:"smooth",block:"start"});
+}
+document.addEventListener("click",event=>{
+ const tile=event.target.closest("[data-goto]");
+ if(tile){event.preventDefault();goToCategory(tile.dataset.goto);return;}
+ if(event.target.closest("#seasonBtn")||event.target.closest("#seasonPhoto")){event.preventDefault();openProduct("apple");return;}
+ if(event.target.closest("#menuBtn")){event.preventDefault();$("catalog")?.scrollIntoView({behavior:"smooth",block:"start"});return;}
+});
+document.addEventListener("keydown",event=>{
+ if((event.key==="Enter"||event.key===" ")&&event.target.matches("[data-goto]")){
+  event.preventDefault();goToCategory(event.target.dataset.goto);
+ }
+ if((event.key==="Enter"||event.key===" ")&&event.target.matches("#seasonPhoto")){
+  event.preventDefault();openProduct("apple");
+ }
+});
 /* Отзывы — только реальные данные, полученные от сервера */
 
 async function loadReviews(){
@@ -625,7 +705,7 @@ async function loadReviews(){
     <article class="review-card">
      <strong>${esc(review.name||"Покупатель LEPÍ")}</strong>
      <p>${esc(review.text||review.review_text||review.message||"")}</p>
-     ${review.photo ? `<img src="${esc(review.photo)}" alt="Фото отзыва" loading="lazy" style="width:100%;height:auto;border-radius:12px;margin-top:10px;">` : ""}
+     ${safeAssetUrl(review.photo) ? `<img src="${esc(safeAssetUrl(review.photo))}" alt="Фото отзыва" loading="lazy" decoding="async" style="width:100%;height:auto;border-radius:12px;margin-top:10px;">` : ""}
     </article>
    `).join("")}</div>
    ${shown<allReviews.length ? `
