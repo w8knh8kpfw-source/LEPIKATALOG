@@ -3,11 +3,22 @@ import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js
 const SUPABASE_URL = "https://yviikxucweyacecwbfmv.supabase.co";
 const SUPABASE_KEY = "sb_publishable_ko-e9S6lmqEOmYqhoNQKrQ_eWBeqXIc";
 const supabase = createClient(SUPABASE_URL, SUPABASE_KEY, {
-  auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
+  auth: { flowType: "pkce", persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
 });
 const FAVORITES_KEY = "lepi-favorites-v1";
 const PROFILE_KEY = "lepi-customer-v1";
 const ORDER_API = "https://lepi-orders.onrender.com/api/account/orders";
+const PRODUCTS_API = "https://lepi-orders.onrender.com/api/products";
+const STATUSES_API = "https://lepi-orders.onrender.com/api/product-statuses";
+function safeHttpUrl(value) {
+  if (typeof value !== "string" || !value.trim()) return "";
+  try {
+    const url = new URL(value, window.location.origin);
+    if (url.protocol !== "https:") return "";
+    if (url.origin !== window.location.origin && url.hostname !== "lepikatalog.onrender.com") return "";
+    return url.href;
+  } catch { return ""; }
+}
 const $ = (id) => document.getElementById(id);
 let currentSession = null;
 let favoriteIds = readFavorites();
@@ -276,7 +287,7 @@ async function loadOrders() {
         '<div class="order-status">' + status + '</div><p>' + itemText + '</p>' +
         '<div class="order-bottom"><strong>' + escapeHtml(order.total) + '</strong><div>' +
         '<button class="text-button" type="button" data-repeat="' + escapeHtml(order.id) + '">Повторить заказ</button>' +
-        '<a class="text-button" href="' + escapeHtml(order.trackingUrl) + '" target="_blank" rel="noopener">Отследить</a>' +
+        (safeHttpUrl(order.trackingUrl) ? '<a class="text-button" href="' + escapeHtml(safeHttpUrl(order.trackingUrl)) + '" target="_blank" rel="noopener noreferrer">Отследить</a>' : '') +
         '</div></div></article>';
     }).join("");
   } catch (error) {
@@ -338,22 +349,44 @@ function renderAccount() {
 async function repeatOrder(orderId) {
   if (!currentSession) return;
   try {
-    const response = await fetch(ORDER_API, {
-      headers: { Authorization: "Bearer " + currentSession.access_token },
-      cache: "no-store"
-    });
-    const result = await response.json();
-    if (!response.ok) throw new Error(result.error || "Не удалось получить заказ");
-    const order = result.orders?.find((item) => item.id === orderId);
-    if (!order) throw new Error("Заказ не найден");
+    const headers = { Authorization: "Bearer " + currentSession.access_token };
+    const [ordersResponse, productsResponse, statusesResponse] = await Promise.all([
+      fetch(ORDER_API, { headers, cache: "no-store" }),
+      fetch(PRODUCTS_API, { cache: "no-store" }),
+      fetch(STATUSES_API, { cache: "no-store" })
+    ]);
+    if (!ordersResponse.ok || !productsResponse.ok || !statusesResponse.ok) {
+      throw new Error("Не удалось проверить заказ и актуальное наличие товаров.");
+    }
+    const [ordersData, productsData, statusesData] = await Promise.all([
+      ordersResponse.json(), productsResponse.json(), statusesResponse.json()
+    ]);
+    const order = ordersData.orders?.find((item) => item.id === orderId);
+    if (!order) throw new Error("Заказ не найден.");
+    const catalog = new Map((Array.isArray(productsData.products) ? productsData.products : [])
+      .filter((p) => p && typeof p.id === "string").map((p) => [p.id, p]));
+    const statuses = statusesData.statuses && typeof statusesData.statuses === "object" ? statusesData.statuses : {};
     const cart = {};
-    (order.items || []).forEach((item) => {
-      if (item.id && Number.isInteger(item.quantity)) cart[item.id] = item.quantity;
-    });
-    if (!Object.keys(cart).length) throw new Error("В заказе нет позиций для повтора");
+    for (const item of (Array.isArray(order.items) ? order.items : [])) {
+      const product = catalog.get(item.id);
+      const quantity = Number(item.quantity);
+      const min = Number(product?.min);
+      if (!product || !Number.isSafeInteger(quantity) || !Number.isSafeInteger(min) ||
+          quantity < min || quantity > 200) {
+        throw new Error("Состав старого заказа изменился. Оформите новый заказ из каталога.");
+      }
+      if (statuses[item.id] === "unavailable") {
+        throw new Error("Товар «" + (PRODUCT_NAMES[item.id] || "из заказа") + "» сейчас недоступен. Повторить заказ пока нельзя.");
+      }
+      cart[item.id] = quantity;
+    }
+    if (!Object.keys(cart).length) throw new Error("В заказе нет позиций для повтора.");
     localStorage.setItem("lepi-cart-v1", JSON.stringify(cart));
     window.location.href = "index.html#catalog";
-  } catch (error) { showMessage(error.message); }
+  } catch (error) {
+    console.error("LEPI repeat order:", error);
+    showMessage(error?.message || "Не удалось повторить заказ. Попробуйте позже.");
+  }
 }
 async function init() {
   try {
@@ -390,13 +423,6 @@ if ($("accountPage")) {
   $("emailAuthMode")?.addEventListener("click", () => setEmailAuthMode(emailAuthMode === "signin" ? "signup" : "signin"));
   $("emailAuthForm")?.addEventListener("submit", submitEmailAuth);
   $("resendOtp")?.addEventListener("click", resendEmailOtp);
-  $("checkEmailConfirmation")?.addEventListener("click", checkEmailConfirmation);
-  $("resendConfirmation")?.addEventListener("click", resendConfirmation);
-  $("backToEmailForm")?.addEventListener("click", () => {
-    $("emailAuthForm").hidden = false;
-    $("authEmail").value = pendingConfirmationEmail;
-    setEmailAuthMode("signin");
-  });
   $("editProfile")?.addEventListener("click", () => {
     if ($("profileView")) $("profileView").hidden = true;
     if ($("profileForm")) $("profileForm").hidden = false;
@@ -409,6 +435,11 @@ if ($("accountPage")) {
       const { error } = await supabase.auth.signOut();
       if (error) throw error;
       currentSession = null;
+      try {
+        localStorage.removeItem(PROFILE_KEY);
+        localStorage.removeItem(FAVORITES_KEY);
+      } catch {}
+      favoriteIds = [];
       window.location.replace("account.html");
     } catch (error) {
       console.error("LEPI sign out:", error);
