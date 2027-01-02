@@ -1622,6 +1622,9 @@ body:has(#checkoutOverlay.open) #mobileCart{display:none!important}
 .modal{max-height:calc(100dvh - 30px - env(safe-area-inset-top) - env(safe-area-inset-bottom));overflow:auto}
 @media(max-width:700px){
  .filters{scrollbar-width:thin;scrollbar-color:rgba(105,123,91,.38) transparent;padding-bottom:5px}
+ .filters::-webkit-scrollbar{display:block;height:3px}
+ .filters::-webkit-scrollbar-thumb{background:rgba(105,123,91,.38);border-radius:99px}
+ .winter-drift,.winter-shoveler{display:none!important}
  .mobilecart{bottom:calc(12px + env(safe-area-inset-bottom))}
  .grid{padding-bottom:calc(100px + env(safe-area-inset-bottom))}
  .drawer{-webkit-backdrop-filter:blur(18px) saturate(155%);backdrop-filter:blur(18px) saturate(155%)}
