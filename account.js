@@ -98,7 +98,7 @@ async function signIn(provider) {
     } else if (detail.includes("redirect")) {
       hint += " Проверьте разрешённый адрес возврата в настройках Supabase.";
     } else {
-      hint += " " + (error?.message || "Проверьте настройки провайдера в Supabase.");
+      hint += " Проверьте подключение и настройки способа входа.";
     }
     showMessage(hint);
     if (button) button.disabled = false;
@@ -169,7 +169,7 @@ async function submitEmailAuth(event) {
     let message = "Не удалось выполнить действие. Проверьте адрес почты и попробуйте ещё раз.";
     if (detail.includes("otp") || detail.includes("token")) message = "Код неверный или срок его действия истёк. Запросите новый код.";
     else if (detail.includes("user not found") || detail.includes("signup is disabled")) message = "Аккаунт с этой почтой не найден. Переключитесь на создание аккаунта.";
-    else if (error?.message) message += " " + error.message;
+    else message += " Проверьте подключение и попробуйте ещё раз.";
     showMessage(message);
   } finally {
     submit.disabled = false;
