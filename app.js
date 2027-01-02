@@ -283,7 +283,7 @@ function syncFilterIndicator(){
   });
  });
 }
-customElements.whenDefined("liquid-glass").then(()=>requestAnimationFrame(syncFilterIndicator));
+requestAnimationFrame(syncFilterIndicator);
 function syncProductCategories(){
  const container=$("filters");if(!container)return;
  const categories=[...new Set(products.map(p=>String(p.category||"").trim()).filter(Boolean))];
