@@ -730,6 +730,13 @@ $("menuBtn")?.addEventListener("click",()=>{
  button.setAttribute("aria-expanded",String(open));
  button.setAttribute("aria-label",open?"Закрыть меню":"Открыть меню");
 });
+document.addEventListener("keydown",event=>{
+ if(event.key==="Escape"&&$("siteLinks")?.classList.contains("is-open")){
+  $("siteLinks").classList.remove("is-open");
+  $("menuBtn")?.setAttribute("aria-expanded","false");
+  $("menuBtn")?.setAttribute("aria-label","Открыть меню");
+ }
+});
 $("siteLinks")?.addEventListener("click",event=>{
  if(event.target.closest("a")&&window.matchMedia("(max-width:700px)").matches){
   $("siteLinks").classList.remove("is-open");
@@ -746,7 +753,7 @@ document.addEventListener("click",event=>{
  if(tile){setCategory(tile.dataset.goto);$("catalog")?.scrollIntoView({behavior:"smooth",block:"start"});}
 });
 document.addEventListener("keydown",event=>{
- if((event.key==="Enter"||event.key===" ")&&event.target.matches("[data-goto]")){event.preventDefault();setCategory(event.target.dataset.goto)}
+ if((event.key==="Enter"||event.key===" ")&&event.target.matches("[data-goto]")){event.preventDefault();setCategory(event.target.dataset.goto);$("catalog")?.scrollIntoView({behavior:"smooth",block:"start"})}
 });
 window.addEventListener("resize",()=>requestAnimationFrame(syncFilterIndicator),{passive:true});
 
