@@ -56,6 +56,15 @@ async function toggleFavorite(productId) {
 function saveCustomerCache(name, phone) {
   try { localStorage.setItem(PROFILE_KEY, JSON.stringify({ name, phone })); } catch {}
 }
+function safeHttpUrl(value) {
+  if (typeof value !== "string" || !value.trim()) return null;
+  try {
+    const url = new URL(value, window.location.origin);
+    if (url.protocol !== "https:" && url.origin !== window.location.origin) return null;
+    if (url.protocol !== "https:" && url.protocol !== "http:") return null;
+    return url.href;
+  } catch { return null; }
+}
 function showMessage(message, isError = true) {
   const profileVisible = $("profilePanel") && !$("profilePanel").hidden;
   const node = profileVisible ? $("profileAccountMessage") : $("loginMessage");
@@ -89,7 +98,7 @@ async function signIn(provider) {
     } else if (detail.includes("redirect")) {
       hint += " Проверьте разрешённый адрес возврата в настройках Supabase.";
     } else {
-      hint += " " + (error?.message || "Проверьте настройки провайдера в Supabase.");
+      hint += " Проверьте подключение и настройки способа входа.";
     }
     showMessage(hint);
     if (button) button.disabled = false;
@@ -160,7 +169,7 @@ async function submitEmailAuth(event) {
     let message = "Не удалось выполнить действие. Проверьте адрес почты и попробуйте ещё раз.";
     if (detail.includes("otp") || detail.includes("token")) message = "Код неверный или срок его действия истёк. Запросите новый код.";
     else if (detail.includes("user not found") || detail.includes("signup is disabled")) message = "Аккаунт с этой почтой не найден. Переключитесь на создание аккаунта.";
-    else if (error?.message) message += " " + error.message;
+    else message += " Проверьте подключение и попробуйте ещё раз.";
     showMessage(message);
   } finally {
     submit.disabled = false;
@@ -276,7 +285,7 @@ async function loadOrders() {
         '<div class="order-status">' + status + '</div><p>' + itemText + '</p>' +
         '<div class="order-bottom"><strong>' + escapeHtml(order.total) + '</strong><div>' +
         '<button class="text-button" type="button" data-repeat="' + escapeHtml(order.id) + '">Повторить заказ</button>' +
-        '<a class="text-button" href="' + escapeHtml(order.trackingUrl) + '" target="_blank" rel="noopener">Отследить</a>' +
+        (safeHttpUrl(order.trackingUrl) ? '<a class="text-button" href="' + escapeHtml(safeHttpUrl(order.trackingUrl)) + '" target="_blank" rel="noopener noreferrer">Отследить</a>' : '') +
         '</div></div></article>';
     }).join("");
   } catch (error) {
@@ -346,14 +355,28 @@ async function repeatOrder(orderId) {
     if (!response.ok) throw new Error(result.error || "Не удалось получить заказ");
     const order = result.orders?.find((item) => item.id === orderId);
     if (!order) throw new Error("Заказ не найден");
+    const allowed = {
+      chicken:10, classic:10, choco:10, rafaello:10, varenko:10, beef:10,
+      meatp:10, curdp:10, condensed:10, apple:10, chopped:8, meatballs:1
+    };
+    const statusResponse = await fetch("https://lepi-orders.onrender.com/api/product-statuses", { cache: "no-store" });
+    if (!statusResponse.ok) throw new Error("Не удалось проверить наличие товаров. Попробуйте позже.");
+    const statusData = await statusResponse.json();
+    const statuses = statusData && statusData.statuses && typeof statusData.statuses === "object" ? statusData.statuses : {};
     const cart = {};
-    (order.items || []).forEach((item) => {
-      if (item.id && Number.isInteger(item.quantity)) cart[item.id] = item.quantity;
-    });
-    if (!Object.keys(cart).length) throw new Error("В заказе нет позиций для повтора");
+    for (const item of (Array.isArray(order.items) ? order.items : [])) {
+      if (!item || !Object.prototype.hasOwnProperty.call(allowed, item.id)) continue;
+      if (!Number.isSafeInteger(item.quantity) || item.quantity < allowed[item.id] || item.quantity > 200) continue;
+      if (statuses[item.id] === "unavailable") continue;
+      cart[item.id] = item.quantity;
+    }
+    if (!Object.keys(cart).length) throw new Error("Товары из этого заказа сейчас недоступны для повтора.");
     localStorage.setItem("lepi-cart-v1", JSON.stringify(cart));
     window.location.href = "index.html#catalog";
-  } catch (error) { showMessage(error.message); }
+  } catch (error) {
+    console.error("LEPI repeat order:", error);
+    showMessage(error?.message || "Не удалось повторить заказ. Попробуйте позже.");
+  }
 }
 async function init() {
   try {
@@ -390,13 +413,6 @@ if ($("accountPage")) {
   $("emailAuthMode")?.addEventListener("click", () => setEmailAuthMode(emailAuthMode === "signin" ? "signup" : "signin"));
   $("emailAuthForm")?.addEventListener("submit", submitEmailAuth);
   $("resendOtp")?.addEventListener("click", resendEmailOtp);
-  $("checkEmailConfirmation")?.addEventListener("click", checkEmailConfirmation);
-  $("resendConfirmation")?.addEventListener("click", resendConfirmation);
-  $("backToEmailForm")?.addEventListener("click", () => {
-    $("emailAuthForm").hidden = false;
-    $("authEmail").value = pendingConfirmationEmail;
-    setEmailAuthMode("signin");
-  });
   $("editProfile")?.addEventListener("click", () => {
     if ($("profileView")) $("profileView").hidden = true;
     if ($("profileForm")) $("profileForm").hidden = false;
@@ -409,6 +425,11 @@ if ($("accountPage")) {
       const { error } = await supabase.auth.signOut();
       if (error) throw error;
       currentSession = null;
+      favoriteIds = [];
+      try {
+        localStorage.removeItem(PROFILE_KEY);
+        localStorage.removeItem(FAVORITES_KEY);
+      } catch {}
       window.location.replace("account.html");
     } catch (error) {
       console.error("LEPI sign out:", error);

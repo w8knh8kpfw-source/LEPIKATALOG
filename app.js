@@ -8,8 +8,39 @@ const productStatuses={};
 const STATUS_META={available:{label:"В наличии",className:"available"},preorder:{label:"Готовим по предзаказу",className:"preorder"},unavailable:{label:"Нет в наличии",className:"unavailable"}};
 function productStatus(id){return STATUS_META[productStatuses[id]]?productStatuses[id]:"available"}
 function statusMarkup(id,extraClass=""){const meta=STATUS_META[productStatus(id)];return `<div class="product-status ${meta.className} ${extraClass}">${meta.label}</div>`}
-async function loadProductStatuses(){try{const response=await fetch(STATUS_ENDPOINT,{cache:"no-store"});if(!response.ok)throw new Error("Product statuses unavailable");const data=await response.json();Object.assign(productStatuses,data.statuses||{});render();renderBundles()}catch(error){console.warn("Не удалось загрузить статусы товаров:",error.message)}}
-async function loadProductCatalog(){try{const response=await fetch(PRODUCT_ENDPOINT,{cache:"no-store"});if(!response.ok)throw new Error("Product catalog unavailable");const data=await response.json();if(!Array.isArray(data.products))throw new Error("Invalid product catalog");for(const remote of data.products){const local=products.find(item=>item.id===remote.id);if(!local)continue;Object.assign(local,remote);if(Array.isArray(remote.ingredients))ingredients[remote.id]=remote.ingredients;}syncProductCategories();render();renderBundles();if(selected)openProduct(selected);}catch(error){console.warn("Не удалось загрузить каталог LEPÍ:",error.message)}}
+async function loadProductStatuses(){
+ try {
+  const response=await fetch(STATUS_ENDPOINT,{cache:"no-store"});
+  if(!response.ok)throw new Error("Product statuses unavailable");
+  const data=await response.json();
+  const incoming=data?.statuses;
+  if(incoming&&typeof incoming==="object"&&!Array.isArray(incoming)){
+   for(const product of products){
+    const value=incoming[product.id];
+    if(value==="available"||value==="preorder"||value==="unavailable")productStatuses[product.id]=value;
+   }
+  }
+  render();renderBundles();
+ } catch(error){console.warn("Не удалось загрузить статусы товаров:",error.message)}
+}
+async function loadProductCatalog(){
+ try {
+  const response=await fetch(PRODUCT_ENDPOINT,{cache:"no-store"});
+  if(!response.ok)throw new Error("Product catalog unavailable");
+  const data=await response.json();
+  if(!Array.isArray(data.products))throw new Error("Invalid product catalog");
+  const fields=["name","category","unit","mode","badge","desc","image","pos"];
+  for(const remote of data.products){
+   if(!remote||typeof remote.id!=="string")continue;
+   const local=products.find(item=>item.id===remote.id);if(!local)continue;
+   for(const field of fields)if(typeof remote[field]==="string"&&remote[field].length<=500)local[field]=remote[field];
+   for(const field of ["price","unitPrice","min"])if(Number.isFinite(remote[field])&&remote[field]>=0&&remote[field]<=999)local[field]=remote[field];
+   if(remote.mode!=="pack"&&remote.mode!=="bulk")local.mode="bulk";
+   if(Array.isArray(remote.ingredients)&&remote.ingredients.length<=40&&remote.ingredients.every(x=>typeof x==="string"&&x.length<=160))ingredients[remote.id]=remote.ingredients;
+  }
+  syncProductCategories();render();renderBundles();if(selected)openProduct(selected);
+ } catch(error){console.warn("Не удалось загрузить каталог LEPÍ:",error.message)}
+}
 
 const products=[
  {id:"chicken",name:"Куриные котлеты с овощами",category:"Котлеты",price:70,unitPrice:7,unit:"10 штук",min:10,mode:"bulk",badge:"Хит продаж",desc:"Домашние куриные котлеты с овощами. Минимум 10 штук — 70 сомони.",image:"images/cutlets-chicken-veg.jpg",pos:"50% 50%"},
@@ -97,7 +128,7 @@ function readSavedCart(){
   const saved=JSON.parse(localStorage.getItem(CART_STORAGE_KEY)||"{}");
   if(!saved||typeof saved!=="object"||Array.isArray(saved))return {};
   return Object.fromEntries(Object.entries(saved).filter(([id,q])=>
-   products.some(product=>product.id===id&&Number.isSafeInteger(q)&&q>=product.min&&q<=999)
+   products.some(product=>product.id===id&&Number.isSafeInteger(q)&&q>=product.min&&q<=200)
   ));
  }catch(error){return {}}
 }
@@ -112,7 +143,7 @@ function createCart(initial={}){
  return new Proxy(target,{
   set(object,key,value){
    const product=products.find(item=>item.id===key);
-    if(typeof key!=="string"||!product||!Number.isSafeInteger(value)||value<product.min||value>999)return true;
+    if(typeof key!=="string"||!product||!Number.isSafeInteger(value)||value<product.min||value>200)return true;
    object[key]=value;persist();return true;
   },
   deleteProperty(object,key){
@@ -133,6 +164,14 @@ const money=n=>{
 function esc(s){
  return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 }
+function safeResourceUrl(value){
+ if(typeof value!=="string"||!value.trim())return null;
+ try{
+  const url=new URL(value,window.location.origin);
+  if(url.protocol==="https:"||url.origin===window.location.origin)return url.href;
+ }catch{}
+ return null;
+}
 function icon(name){return `<svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-${name}"></use></svg>`}
 function toast(message){
  $("toast").textContent=message;$("toast").classList.add("show");
@@ -145,8 +184,9 @@ function qtyText(p,q){
 }
 function pic(name){return `<div class="placeholder"><div><b>${esc(name)}</b></div></div>`}
 function image(p,lazy=false){
- if(!p.image)return pic(p.name);
- return `<img src="${esc(p.image)}" alt="${esc(p.name)}" ${lazy?'loading="lazy" ':''}decoding="async" data-hide-on-error="true" style="object-position:${esc(p.pos||"50% 50%")}">`;
+ const src=safeResourceUrl(p.image);
+ if(!src)return pic(p.name);
+ return `<img src="${esc(src)}" alt="${esc(p.name)}" loading="${lazy?'lazy':'eager'}" ${lazy?'':'fetchpriority="high" '}decoding="async" data-hide-on-error="true" style="object-position:${esc(p.pos||"50% 50%")}">`;
 }
 document.addEventListener("error",event=>{
  const target=event.target;
@@ -196,9 +236,9 @@ function render(){
  if(sorting==="high")list.sort((a,b)=>b.price-a.price);
  if(sorting==="az")list.sort((a,b)=>a.name.localeCompare(b.name,"ru"));
 
- $("products").innerHTML=list.map(p=>`
+ $("products").innerHTML=list.map((p,index)=>`
   <article class="product" data-product="${p.id}" tabindex="0" role="button" aria-label="${esc(p.name)}">
-   <div class="prodimg">${image(p,true)}<span class="badge">${esc(p.badge)}</span><button class="product-favorite" data-fav="${p.id}" type="button" aria-label="Добавить в избранное" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.2 8.8c0 5.1-8.2 10.1-8.2 10.1S3.8 13.9 3.8 8.8a4.3 4.3 0 0 1 8.2-1.7 4.3 4.3 0 0 1 8.2 1.7Z"/></svg></button></div>
+   <div class="prodimg">${image(p,index>=4)}<span class="badge">${esc(p.badge)}</span><button class="product-favorite" data-fav="${p.id}" type="button" aria-label="Добавить в избранное" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.2 8.8c0 5.1-8.2 10.1-8.2 10.1S3.8 13.9 3.8 8.8a4.3 4.3 0 0 1 8.2-1.7 4.3 4.3 0 0 1 8.2 1.7Z"/></svg></button></div>
    <div class="prodinfo">
     ${statusMarkup(p.id)}
     <div class="catname">${esc(p.category)}</div>
@@ -243,7 +283,7 @@ function syncFilterIndicator(){
   });
  });
 }
-customElements.whenDefined("liquid-glass").then(()=>requestAnimationFrame(syncFilterIndicator));
+requestAnimationFrame(syncFilterIndicator);
 function syncProductCategories(){
  const container=$("filters");if(!container)return;
  const categories=[...new Set(products.map(p=>String(p.category||"").trim()).filter(Boolean))];
@@ -283,14 +323,14 @@ function openProduct(id){
    ${cookingGuideMarkup(p)}
    <p>${p.mode==="pack"?"Одна единица — пачка 250 г.":"Первое добавление — минимальная партия. Дальше количество можно увеличивать по одной штуке."}</p>
    <div class="detailprice" id="detailPrice">${money(cost(p,detailQty))}</div>
-   <div class="detail-quantity"><label for="detailQuantity">Количество</label><input class="quantity-input" id="detailQuantity" type="number" inputmode="numeric" min="${p.min}" max="999" step="1" value="${detailQty}"><small>Минимум: ${p.min} шт.</small></div>
+   <div class="detail-quantity"><label for="detailQuantity">Количество</label><input class="quantity-input" id="detailQuantity" type="number" inputmode="numeric" min="${p.min}" max="200" step="1" value="${detailQty}"><small>Минимум: ${p.min} шт.</small></div>
    <button class="btn primary" id="dadd" type="button" ${productStatus(id)==="unavailable"?"disabled":""}>${productStatus(id)==="unavailable"?"Временно нет в наличии":"Добавить в корзину · "+money(cost(p,detailQty))}</button>
    ${relatedMarkup(p)}
   </div>`;
  openOverlay("productOverlay");
  if(window.LEPI_ACCOUNT?.refreshFavoriteButtons)window.LEPI_ACCOUNT.refreshFavoriteButtons();
- $("detailQuantity").addEventListener("input",event=>{const value=Number(event.target.value);if(Number.isSafeInteger(value)&&value>=p.min&&value<=999){detailQty=value;$("detailPrice").textContent=money(cost(p,detailQty));$("dadd").textContent=`Добавить в корзину · ${money(cost(p,detailQty))}`;}});
- $("detailQuantity").addEventListener("change",event=>{detailQty=Math.min(999,Math.max(p.min,Math.floor(Number(event.target.value)||p.min)));event.target.value=detailQty;$("detailPrice").textContent=money(cost(p,detailQty));$("dadd").textContent=`Добавить в корзину · ${money(cost(p,detailQty))}`;});
+ $("detailQuantity").addEventListener("input",event=>{const value=Number(event.target.value);if(Number.isSafeInteger(value)&&value>=p.min&&value<=200){detailQty=value;$("detailPrice").textContent=money(cost(p,detailQty));$("dadd").textContent=`Добавить в корзину · ${money(cost(p,detailQty))}`;}});
+ $("detailQuantity").addEventListener("change",event=>{detailQty=Math.min(200,Math.max(p.min,Math.floor(Number(event.target.value)||p.min)));event.target.value=detailQty;$("detailPrice").textContent=money(cost(p,detailQty));$("dadd").textContent=`Добавить в корзину · ${money(cost(p,detailQty))}`;});
  $("dadd").onclick=()=>{
   if(productStatus(id)==="unavailable"){toast("Этот товар временно недоступен");return}
   cart[id]=detailQty>0?detailQty:p.min;
@@ -356,7 +396,7 @@ function updateCart(){
     <div class="cartline-heading"><strong>${esc(p.name)}</strong><span class="lineprice">${money(p.total)}</span></div>
     <small class="cart-unit">${esc(qtyText(p,p.q))}</small>
     <div class="cartactions">
-     <div class="quantity-control"><input class="quantity-input" data-quantity="${p.id}" type="number" inputmode="numeric" min="${p.min}" max="999" step="1" value="${p.q}" aria-label="Количество ${esc(p.name)}"></div>
+     <div class="quantity-control"><input class="quantity-input" data-quantity="${p.id}" type="number" inputmode="numeric" min="${p.min}" max="200" step="1" value="${p.q}" aria-label="Количество ${esc(p.name)}"></div>
      <button class="remove" data-remove="${p.id}" type="button" aria-label="Удалить товар">${icon("trash")}<span>Удалить</span></button>
     </div>
    </div>
@@ -554,7 +594,8 @@ async function sendOrder(event){
 
 function showOrderPrepared(tracking=null){
  setOrderLoading(false);
- const trackingBlock=tracking&&tracking.url?'<div class="tracking-success"><div class="tracking-number">Номер заказа · '+esc(tracking.orderNumber||"LEPÍ")+'</div><a class="btn primary" href="'+esc(tracking.url)+'" target="_blank" rel="noopener">Отследить заказ '+icon("arrow")+'</a><p>По ссылке можно в любое время посмотреть актуальный статус заказа.</p></div>':"";
+ const trackingUrl=safeResourceUrl(tracking?.url);
+ const trackingBlock=trackingUrl?'<div class="tracking-success"><div class="tracking-number">Номер заказа · '+esc(tracking.orderNumber||"LEPÍ")+'</div><a class="btn primary" href="'+esc(trackingUrl)+'" target="_blank" rel="noopener noreferrer">Отследить заказ '+icon("arrow")+'</a><p>По ссылке можно в любое время посмотреть актуальный статус заказа.</p></div>':"";
  const orderNumber=tracking&&tracking.orderNumber?tracking.orderNumber:"Заказ принят";
  $("checkoutBody").innerHTML=
   '<div class="success">'+
@@ -601,7 +642,7 @@ $("detail").addEventListener("click",event=>{
  if(button){add(button.dataset.relatedAdd);button.textContent="✓";button.disabled=true}
 });
 $("cartBody").addEventListener("click",event=>{const remove=event.target.closest("[data-remove]");if(remove){delete cart[remove.dataset.remove];updateCart();}});
-$("cartBody").addEventListener("change",event=>{const input=event.target.closest("[data-quantity]");if(!input)return;const id=input.dataset.quantity,product=products.find(item=>item.id===id);if(!product)return;const value=Math.min(999,Math.max(product.min,Math.floor(Number(input.value)||product.min)));cart[id]=value;updateCart();});
+$("cartBody").addEventListener("change",event=>{const input=event.target.closest("[data-quantity]");if(!input)return;const id=input.dataset.quantity,product=products.find(item=>item.id===id);if(!product)return;const value=Math.min(200,Math.max(product.min,Math.floor(Number(input.value)||product.min)));cart[id]=value;updateCart();});
 
 document.addEventListener("click",event=>{const button=event.target.closest("[data-close]");if(button){event.preventDefault();event.stopPropagation();closeOverlay(button.dataset.close)}});
 document.querySelectorAll(".overlay").forEach(overlay=>{
@@ -625,7 +666,7 @@ async function loadReviews(){
     <article class="review-card">
      <strong>${esc(review.name||"Покупатель LEPÍ")}</strong>
      <p>${esc(review.text||review.review_text||review.message||"")}</p>
-     ${review.photo ? `<img src="${esc(review.photo)}" alt="Фото отзыва" loading="lazy" style="width:100%;height:auto;border-radius:12px;margin-top:10px;">` : ""}
+     ${safeResourceUrl(review.photo) ? `<img src="${esc(safeResourceUrl(review.photo))}" alt="Фото отзыва" loading="lazy" decoding="async" style="width:100%;height:auto;border-radius:12px;margin-top:10px;">` : ""}
     </article>
    `).join("")}</div>
    ${shown<allReviews.length ? `
@@ -670,6 +711,31 @@ loadProductStatuses();
 loadProductCatalog();
 updateCart();
 loadReviews();
+
+/* Primary catalogue controls and delegated cart suggestions. */
+$("filters")?.addEventListener("click",event=>{
+ const button=event.target.closest("[data-filter]");
+ if(button)setCategory(button.dataset.filter);
+});
+$("search")?.addEventListener("input",event=>{query=event.target.value.trim();render()});
+$("sort")?.addEventListener("change",event=>{sorting=event.target.value;render()});
+$("cartBody")?.addEventListener("click",event=>{
+ const button=event.target.closest("[data-cart-add]");
+ if(button){add(button.dataset.cartAdd);updateCart()}
+});
+$("menuBtn")?.addEventListener("click",()=>{$("catalog")?.scrollIntoView({behavior:"smooth",block:"start"})});
+function openSeasonProduct(){openProduct("apple")}
+$("seasonBtn")?.addEventListener("click",openSeasonProduct);
+$("seasonPhoto")?.addEventListener("click",openSeasonProduct);
+$("seasonPhoto")?.addEventListener("keydown",event=>{if(event.key==="Enter"||event.key===" "){event.preventDefault();openSeasonProduct()}});
+document.addEventListener("click",event=>{
+ const tile=event.target.closest("[data-goto]");
+ if(tile)setCategory(tile.dataset.goto);
+});
+document.addEventListener("keydown",event=>{
+ if((event.key==="Enter"||event.key===" ")&&event.target.matches("[data-goto]")){event.preventDefault();setCategory(event.target.dataset.goto)}
+});
+window.addEventListener("resize",()=>requestAnimationFrame(syncFilterIndicator),{passive:true});
 
 /* Close the iOS cart sheet when its dimmed backdrop is tapped. */
 document.addEventListener("click",event=>{
