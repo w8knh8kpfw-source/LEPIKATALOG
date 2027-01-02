@@ -5,11 +5,12 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#f5f2e9">
 <meta name="description" content="LEPÍ — домашние полуфабрикаты в Худжанде. Сырники, блинчики, котлеты и фрикадельки.">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' https: data: blob:; connect-src 'self' https://lepi-orders.onrender.com https://yviikxucweyacecwbfmv.supabase.co wss://yviikxucweyacecwbfmv.supabase.co; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' https://yviikxucweyacecwbfmv.supabase.co data: blob:; connect-src 'self' https://lepi-orders.onrender.com https://yviikxucweyacecwbfmv.supabase.co wss://yviikxucweyacecwbfmv.supabase.co; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
 <meta name="referrer" content="no-referrer">
 <title>LEPÍ — вкус домашнего уюта</title>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Cormorant+Garamond:wght@400;500;600&display=swap" rel="stylesheet">
-<script type="module" src="https://cdn.jsdelivr.net/npm/simple-liquid-glass/web-component"></script>
+
 
 <style>
 :root{
@@ -130,7 +131,7 @@ section.block{padding:26px 0 65px}
 .filters-stage{position:relative;display:inline-block;max-width:100%;margin:23px 0 17px}
 .filters{position:relative;display:flex;align-items:center;gap:3px;width:max-content;max-width:100%;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none;padding:5px;margin:0;border:1px solid #ffffffd9;border-radius:999px;background:#ffffff42;box-shadow:inset 0 1px 0 #fff8,0 8px 24px #35432a0b}
 .filters::-webkit-scrollbar{display:none}
-.filters-stage>liquid-glass#filterIndicator{position:absolute;z-index:1;left:0;top:0;display:block;width:0;height:0;pointer-events:none;opacity:0;overflow:hidden;--glass-border-radius:999px;transition:transform .58s cubic-bezier(.22,.8,.2,1),width .58s cubic-bezier(.22,.8,.2,1),height .58s cubic-bezier(.22,.8,.2,1),opacity .18s ease;will-change:transform,width,height}
+.filters-stage>#filterIndicator{position:absolute;z-index:1;left:0;top:0;display:block;width:0;height:0;pointer-events:none;opacity:0;overflow:hidden;border:1px solid rgba(255,255,255,.88);border-radius:999px;background:rgba(255,255,255,.34);box-shadow:inset 0 1px rgba(255,255,255,.9),0 5px 16px rgba(67,88,62,.08);backdrop-filter:blur(14px) saturate(160%);-webkit-backdrop-filter:blur(14px) saturate(160%);transition:transform .58s cubic-bezier(.22,.8,.2,1),width .58s cubic-bezier(.22,.8,.2,1),height .58s cubic-bezier(.22,.8,.2,1),opacity .18s ease;will-change:transform,width,height}
 .filter{position:relative;z-index:2;flex:0 0 auto;min-height:39px;padding:0 16px;border:1px solid transparent;border-radius:999px;background:transparent;color:#73796b;font-size:11px;white-space:nowrap;transition:color .25s ease,transform .25s ease}
 .filter.active{color:var(--deep);font-weight:700;border-color:#87977b;background:linear-gradient(180deg,#ffffffd9,#f5f7f0c9);box-shadow:inset 0 1px 0 #ffffff,0 2px 9px #43583e18;}
 .filter:hover:not(.active){color:var(--deep)}
@@ -1575,6 +1576,12 @@ body:has(#checkoutOverlay.open) #mobileCart{display:none!important}
  .checkout-art svg path,.checkout-art svg circle,.checkout-art svg rect,.checkout-art svg line{animation:none!important;stroke-dashoffset:0}
 }
 
+@media(max-width:700px){
+ #catalog{padding-bottom:calc(116px + env(safe-area-inset-bottom))}
+ .filters{scrollbar-width:thin}
+ .modal{max-height:calc(100dvh - 24px);overflow-y:auto}
+ .modal .detail{min-height:0}
+}
 </style>
 </head>
 
@@ -1667,7 +1674,7 @@ body:has(#checkoutOverlay.open) #mobileCart{display:none!important}
   <p class="hint">Небольшими партиями · С заботой о каждом заказе</p>
  </div>
  <div class="heroart">
-  <div class="heroimg"><img src="images/hero-bags.jpg" alt="Фирменная упаковка LEPÍ" onerror="this.style.display='none'"></div>
+  <div class="heroimg"><img src="images/hero-bags.jpg" alt="Фирменная упаковка LEPÍ" data-hide-on-error="true"></div>
   
   <div class="float glass two"><small>LEPÍ · Худжанд</small><strong>Просто.<br>Вкусно.</strong><p>Чтобы дома было уютнее.</p></div>
  </div>
@@ -1699,7 +1706,7 @@ body:has(#checkoutOverlay.open) #mobileCart{display:none!important}
     <button class="btn primary" id="seasonBtn" type="button">Выбрать новинку <svg viewBox="0 0 24 24"><use href="#i-arrow"/></svg></button>
    </div>
    <div class="seasonphoto" id="seasonPhoto" role="button" tabindex="0" aria-label="Посмотреть блинчики с яблоком и корицей">
-    <img src="images/season-crepes.jpg" alt="Домашние блинчики с корицей" style="object-position:50% 62%" onerror="this.style.display='none'">
+    <img src="images/season-crepes.jpg" alt="Домашние блинчики с корицей" style="object-position:50% 62%" data-hide-on-error="true">
    </div>
   </div>
  </div>
@@ -1736,7 +1743,7 @@ body:has(#checkoutOverlay.open) #mobileCart{display:none!important}
   <button class="filter" data-filter="Котлеты" type="button" aria-pressed="false">Котлеты</button>
   <button class="filter" data-filter="Фрикадельки" type="button" aria-pressed="false">Фрикадельки</button>
   </div>
-  <liquid-glass id="filterIndicator" backdrop-selector="#filters" lens-profile="player" strength="0.16" radius="999" frost="0.08" blur="0" saturation="155" displace="7" scale="160" aria-hidden="true"></liquid-glass>
+  <div id="filterIndicator" aria-hidden="true"></div>
  </div>
  <div class="searchrow">
   <div class="searchwrap"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-search"/></svg><input class="search" id="search" type="search" placeholder="Найти любимое блюдо…" aria-label="Поиск по меню"></div>
@@ -1759,9 +1766,9 @@ body:has(#checkoutOverlay.open) #mobileCart{display:none!important}
 <section class="block">
  <div class="head"><div><div class="kicker">Найди своё</div><h2>Что сегодня вкусного?</h2><p class="sub">Выберите категорию и посмотрите подходящие блюда.</p></div></div>
  <div class="categories">
-  <div class="category" data-goto="Блинчики" role="button" tabindex="0"><img src="images/crepes-process.jpg" alt="Блинчики" loading="lazy" onerror="this.style.display='none'"><span>Блинчики</span></div>
-  <div class="category" data-goto="Сырники" role="button" tabindex="0"><img src="images/syrniki-classic.jpg" alt="Сырники" loading="lazy" onerror="this.style.display='none'"><span>Сырники</span></div>
-  <div class="category" data-goto="Котлеты" role="button" tabindex="0"><img src="images/cutlets-chicken-veg.jpg" alt="Котлеты на обед" loading="lazy" onerror="this.style.display='none'"><span>На обед</span></div>
+  <div class="category" data-goto="Блинчики" role="button" tabindex="0"><img src="images/crepes-process.jpg" alt="Блинчики" loading="lazy" data-hide-on-error="true"><span>Блинчики</span></div>
+  <div class="category" data-goto="Сырники" role="button" tabindex="0"><img src="images/syrniki-classic.jpg" alt="Сырники" loading="lazy" data-hide-on-error="true"><span>Сырники</span></div>
+  <div class="category" data-goto="Котлеты" role="button" tabindex="0"><img src="images/cutlets-chicken-veg.jpg" alt="Котлеты на обед" loading="lazy" data-hide-on-error="true"><span>На обед</span></div>
  </div>
 </section>
 
@@ -1774,7 +1781,7 @@ body:has(#checkoutOverlay.open) #mobileCart{display:none!important}
   </svg>
  </div>
  <div class="storygrid">
-  <div class="storyphoto"><img src="images/packaging.jpg" alt="Заготовки LEPÍ в фирменной упаковке" loading="lazy" onerror="this.style.display='none'"></div>
+  <div class="storyphoto"><img src="images/packaging.jpg" alt="Заготовки LEPÍ в фирменной упаковке" loading="lazy" data-hide-on-error="true"></div>
   <div class="story glass">
    <div class="kicker">Немного о нас</div><h2>Домашний вкус.<br>Без лишней суеты.</h2>
    <p>LEPÍ создан для тех дней, когда хочется вкусной домашней еды, но не хочется проводить весь день на кухне. Мы помогаем сделать повседневные моменты немного уютнее.</p>
@@ -1860,7 +1867,7 @@ body:has(#checkoutOverlay.open) #mobileCart{display:none!important}
 </footer>
 
 <div class="mobilecart">
- <liquid-glass lens-profile="player" strength="0.24" radius="23" frost="0.06" blur="1" saturation="175" displace="5" scale="150" aria-hidden="true"></liquid-glass>
+ <div class="glass-lens" aria-hidden="true"></div>
  <button class="btn primary" id="mobileCart" type="button" style="width:100%">Корзина <svg viewBox="0 0 24 24"><use href="#i-bag"/></svg><span id="mobileTotal">0 сомони</span></button>
 </div>
 
@@ -1872,7 +1879,7 @@ body:has(#checkoutOverlay.open) #mobileCart{display:none!important}
 </div>
 
 <aside class="drawer" id="drawer" aria-label="Корзина" aria-hidden="true">
- <liquid-glass lens-profile="player" strength="0.18" radius="27" frost="0.1" blur="2" saturation="180" displace="4" scale="145" aria-hidden="true"></liquid-glass>
+ <div class="glass-lens" aria-hidden="true"></div>
  <div class="drawerhead"><h2>Корзина</h2><button class="iconbtn" id="closeCart" type="button" aria-label="Закрыть корзину"><svg viewBox="0 0 24 24"><use href="#i-close"/></svg></button></div>
  <div class="drawerbody" id="cartBody"></div><div class="drawerfoot" id="cartFoot"></div>
 </aside>
@@ -1887,11 +1894,9 @@ body:has(#checkoutOverlay.open) #mobileCart{display:none!important}
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<script>
-(()=>{const canvas=document.getElementById("winterSnow");if(!canvas||window.matchMedia("(prefers-reduced-motion: reduce)").matches)return;const ctx=canvas.getContext("2d");if(!ctx)return;let width=0,height=0,flakes=[],raf=0;const resize=()=>{const dpr=Math.min(window.devicePixelRatio||1,1.6);width=window.innerWidth;height=window.innerHeight;canvas.width=Math.round(width*dpr);canvas.height=Math.round(height*dpr);canvas.style.width=width+"px";canvas.style.height=height+"px";ctx.setTransform(dpr,0,0,dpr,0,0);const count=Math.min(92,Math.max(34,Math.round(width/13)));flakes=Array.from({length:count},()=>({x:Math.random()*width,y:Math.random()*height,r:.8+Math.random()*2.1,v:.45+Math.random()*1.25,w:(Math.random()-.5)*.55,a:.35+Math.random()*.48,p:Math.random()*6.28}))};const draw=()=>{ctx.clearRect(0,0,width,height);for(const f of flakes){f.y+=f.v;f.x+=f.w+Math.sin(f.p+=.012)*.22;if(f.y>height-4){f.y=-5;f.x=Math.random()*width}if(f.x>width+5)f.x=-5;if(f.x< -5)f.x=width+5;ctx.beginPath();ctx.arc(f.x,f.y,f.r,0,Math.PI*2);ctx.fillStyle="rgba(255,249,235,"+f.a+")";ctx.fill()}raf=requestAnimationFrame(draw)};document.addEventListener("visibilitychange",()=>{cancelAnimationFrame(raf);if(!document.hidden)draw()});window.addEventListener("resize",resize,{passive:true});resize();draw()})();
-</script>
-<script src="app.js?v=4.21.1" defer></script>
-<script type="module" src="account.js?v=4.21"></script>
+<script src="snow.js?v=4.22" defer></script>
+<script src="app.js?v=4.22" defer></script>
+<script type="module" src="account.js?v=4.22"></script>
 
 </body>
 </html>
