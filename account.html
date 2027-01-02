@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#f2ece3">
+<meta name="theme-color" content="#e9edf3">
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
 <meta name="description" content="Личный кабинет LEPÍ — избранное, история заказов и данные покупателя.">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' https: data:; connect-src 'self' https://yviikxucweyacecwbfmv.supabase.co wss://yviikxucweyacecwbfmv.supabase.co https://lepi-orders.onrender.com; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
@@ -29,6 +29,58 @@
 .order-card{padding:15px;margin:11px 0;background:#f7f1e9;border:1px solid var(--line)}.order-top,.order-bottom{display:flex;align-items:center;justify-content:space-between;gap:12px}.order-top b,.order-bottom strong{font-size:11px}.order-top span{font-size:9px;color:var(--muted)}.order-status{display:inline-flex;margin-top:10px;padding:5px 8px;background:#e7ebdf;color:#4d6344;font-size:9px;font-weight:800}.order-card p{font-size:10px;line-height:1.7;color:var(--muted)}.order-bottom>div{display:flex;gap:10px;flex-wrap:wrap}.footer{text-align:center;color:var(--muted);font-size:9px;letter-spacing:.08em;margin-top:30px}
 @media(max-width:700px){.account-shell{width:auto;padding:14px 18px 42px}.topbar{height:58px}.logo{font-size:30px}.hero{padding:37px 0 19px}.hero h1{font-size:52px}.panel{padding:19px;margin:12px 0}.auth-overview{grid-template-columns:1fr}.auth-overview-step{padding:9px}.login-grid{grid-template-columns:1fr}.email-provider{grid-column:auto}.profile-grid{grid-template-columns:1fr}.profile-view{align-items:flex-start;flex-direction:column}.order-bottom{align-items:flex-start;flex-direction:column}.email-auth-heading{align-items:flex-start;flex-direction:column}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;scroll-behavior:auto!important}}
+
+
+/* LEPÍ LIQUID GLASS 5.1 */
+:root{--paper:#e9edf3;--surface:rgba(255,255,255,.58);--ink:#18202c;--muted:#667181;--line:rgba(255,255,255,.7);--red:#536f9d;--red-dark:#354d76}
+body{background:radial-gradient(ellipse at 8% 8%,#fff,transparent 35%),radial-gradient(ellipse at 90% 20%,rgba(182,202,235,.6),transparent 32%),radial-gradient(ellipse at 75% 80%,rgba(215,205,239,.45),transparent 35%),linear-gradient(145deg,#edf1f6,#e4eaf2 55%,#eef0f6);background-attachment:fixed;color:#182438}
+body:before,body:after{content:"";position:fixed;z-index:-1;pointer-events:none;border-radius:50%;filter:blur(70px);opacity:.55}
+body:before{width:340px;height:340px;left:-160px;top:32%;background:#fff}
+body:after{width:400px;height:400px;right:-190px;top:58%;background:rgba(176,196,231,.55)}
+.logo{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","Helvetica Neue",sans-serif;font-weight:750;letter-spacing:-.075em}
+.logo span{color:#7793c2}
+.topbar{border-color:rgba(255,255,255,.72)}
+.back-link,.kicker,.auth-step-label{color:#647fae}
+.hero h1,.panel h2,.profile-view-copy strong,.email-auth-heading strong,.order-card h3{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","Helvetica Neue",sans-serif;font-weight:700;letter-spacing:-.06em;color:#1b2a40}
+.hero h1 em{color:#6c86b2}.hero p,.panel-intro,.account-muted{color:#637084}
+.panel{
+ border:1px solid rgba(255,255,255,.86);border-radius:26px;background:rgba(255,255,255,.48);
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.96),0 18px 48px rgba(40,57,84,.09);
+ -webkit-backdrop-filter:blur(26px) saturate(175%);backdrop-filter:blur(26px) saturate(175%);
+}
+.auth-overview-step,.email-auth-form,.profile-view,.order-card{
+ border:1px solid rgba(255,255,255,.86);border-radius:17px;background:rgba(255,255,255,.42);
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.9);
+}
+.auth-overview-step>span{color:#6d87b2}
+.provider,.secondary,.profile-edit,.sign-out-button{
+ border:1px solid rgba(255,255,255,.92);border-radius:15px;background:rgba(255,255,255,.52);color:#273b59;
+ box-shadow:inset 0 1px 0 #fff,0 6px 18px rgba(39,56,82,.06);
+ -webkit-backdrop-filter:blur(20px) saturate(180%);backdrop-filter:blur(20px) saturate(180%);
+}
+.provider:hover,.profile-edit:hover{background:rgba(255,255,255,.78);border-color:#fff}
+.primary{
+ border:1px solid rgba(255,255,255,.35);border-radius:999px;
+ background:linear-gradient(145deg,#4b6895,#2c456a);color:white;
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.3),0 8px 22px rgba(38,57,88,.2);
+}
+.primary:hover{background:linear-gradient(145deg,#5a79a9,#354f77)}
+.text-button,.guest{color:#526f9e}
+.field input{
+ border:1px solid rgba(255,255,255,.95);border-radius:13px;background:rgba(255,255,255,.66);
+ box-shadow:inset 0 1px 2px rgba(38,55,80,.04)
+}
+.field input:focus{border-color:#8da5cc;box-shadow:0 0 0 4px rgba(112,143,192,.14)}
+.profile-avatar{border-radius:16px;background:rgba(196,213,239,.72);color:#506e9f}
+.account-message{border-radius:15px}
+.account-message.success{background:rgba(220,237,230,.82);color:#355d50}
+.account-message.error{background:rgba(244,224,225,.86);color:#914f57}
+.profile-completion-note{border-radius:16px;background:rgba(245,235,214,.82);color:#795f35}
+.profile-completion-note b{color:#536f9d}
+.order-status{border-radius:999px;background:rgba(222,237,230,.86);color:#355d50}
+.footer{color:#78869a}
+@media(max-width:700px){.panel{border-radius:22px;padding:19px}.auth-overview-step{border-radius:14px}}
+
 </style>
 
 </head>
@@ -121,6 +173,6 @@
 </section>
 <footer class="footer">LEPÍ · ВКУС ДОМАШНЕГО УЮТА · ХУДЖАНД</footer>
 </main>
-<script type="module" src="account.js?v=5.0"></script>
+<script type="module" src="account.js?v=5.1"></script>
 </body>
 </html>
